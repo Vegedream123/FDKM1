@@ -25,9 +25,12 @@ Fichiers : `manifest.webmanifest`, `sw.js`, icônes. Une fois le site en ligne e
 Le premier compte créé voit « Ouvrir l'espace admin » dans l'onglet Compte : aperçu, commandes, produits (prix et stock), livraison par pays, codes promo, clients, journal d'activité.
 Attention : dans ce prototype, tout est local au navigateur. En production, le rôle admin doit être vérifié côté serveur (BRANCHER ICI).
 
-## Dépôt (solde FDKM)
-Bouton animé « Dépôt » dans Accueil et Compte. Le client choisit le montant, son pays (les 17 pays de la plateforme), son moyen de paiement (liste par pays dans `DEPM`), saisit son numéro Mobile Money et appuie sur PAYER. Le dépôt passe « En attente » : le solde n'est crédité que quand l'admin valide (Espace admin > Dépôts > Valider / Refuser). Le solde sert uniquement à payer des commandes (option « Solde FDKM » dans le panier) : ni retrait, ni transfert.
-Attention : dans ce prototype, tout est local au navigateur. En production, dépôts et validation doivent passer par un serveur (chercher `BRANCHER ICI`).
+## Dépôt, retrait et solde FDKM
+- **Admin > Paiements** : l'admin configure les comptes de réception (pays, opérateur, numéro, nom du titulaire). Les clients ne voient que ceux de leur pays.
+- **Dépôt** : montant, pays, moyen de paiement (compte configuré), paiement, envoi de la **capture**, ENVOYER. Le dépôt reste « En attente » (30 min max, bandeau en haut) jusqu'à **Admin > Dépôts > Valider**, qui crédite le solde.
+- **Retrait** : le client enregistre d'abord ses comptes de retrait (« cartes » : pays, opérateur, numéro, nom). Ensuite il saisit le montant, choisit sa carte, ENVOYER. Le solde est mis de côté ; **Admin > Retraits** : « Marquer payé » ou « Refuser » (le solde est rendu).
+- Le solde sert à payer des commandes (option « Solde FDKM » dans le panier). Les bons d'achat de parrainage ne sont pas dans le solde et ne se retirent pas.
+- Prototype : tout est local au navigateur. En production, dépôts, captures, retraits et validation admin doivent passer par un serveur (chercher `BRANCHER ICI`).
 
 ## Reste à faire
 - Vraies photos produits (champ images).
