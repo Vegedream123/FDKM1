@@ -56,7 +56,7 @@ nav button.on{color:var(--acc);font-weight:600}
 .gc{background:var(--card);border-radius:14px;padding:18px;margin-top:14px;color:var(--tx)}
 </style></head><body>
 <header><div class="logo">FDKM<small>Boissons, livrées chez vous</small></div>
-<button class="ib" data-a="cart" aria-label="Ouvrir le panier"><svg class="i" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6M10 21h.01M18 21h.01"/></svg><span class="bdg" id="cc" hidden>0</span></button></header>
+</header>
 <div id="gate" hidden></div>
 <main id="app"></main>
 <nav aria-label="Navigation principale" id="nav"></nav>
@@ -77,7 +77,7 @@ const COUNTRIES=[["Cameroun",2000],["Gabon",9000],["Congo Brazzaville",9000],["C
 const PROMOS={BIENVENUE10:{pct:10,txt:"Bienvenue, 10 % sur ta commande"},SOLDES5:{pct:5,txt:"Soldes de saison, 5 %"}};
 const LEVELS=[["Classique",0,"Accès au catalogue complet et au suivi de commande."],["Argent",3,"Accès anticipé aux nouveaux produits."],["Or",8,"Livraison offerte et ventes privées."]];
 const STEPS=["Commande reçue","En préparation","En route","Livrée"];
-const REF={code:"FDKM-7K2P",pct:3,cap:15}; /* BRANCHER ICI : code généré par compte */
+const REF={code:"FDKM-7K2P",pct:18}; /* BRANCHER ICI : code généré par compte */
 
 /* ============ ÉTAT ============ */
 const S={gate:true,gt:"up",user:null,adm:"ov",log:[],tab:"home",view:null,pid:null,fi:0,q:1,s:"",cat:"Tous",pr:0,cart:[],promo:null,country:"Cameroun",mode:"agence",pay:"momo",f:{n:"",t:"",v:""},err:{},orders:[],busy:false};
@@ -108,6 +108,8 @@ const shop=()=>`<label class="sr" for="s" style="position:absolute;left:-9999px"
  <div class="chips">${["Tous les prix","Moins de 10 000","10 000 à 50 000","Plus de 50 000"].map((c,i)=>`<button class="chip ${S.pr===i?"on":""}" data-a="pr" data-v="${i}">${c}</button>`).join("")}</div><div id="pl">${list()}</div>`;
 /* Code de parrainage propre à chaque compte. BRANCHER ICI : générer et garantir l’unicité côté serveur. */
 const myCode=()=>{const u=S.user;if(!u)return REF.code;if(!u.code){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";u.code="FDKM-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join("");try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}}return u.code};
+/* Bon d’achat = REF.pct % du montant produits de la première commande LIVRÉE de chaque filleul, moins ce qui a déjà été utilisé. BRANCHER ICI : calcul côté serveur. */
+const credit=()=>{if(!S.user)return 0;const c=myCode();let e=0;U.filter(x=>x.ref===c).forEach(f=>{const os=S.orders.filter(o=>o.u===f.phone),first=os[os.length-1];if(first&&first.step===3)e+=Math.round((first.sub||0)*REF.pct/100)});return Math.max(0,e-(S.user.used||0))};
 const refLink=()=>location.href.split(/[?#]/)[0]+"?ref="+myCode();
 const cp=t=>{try{navigator.clipboard.writeText(t).then(()=>toast("Copié"),()=>toast("Copie impossible sur cet appareil"))}catch(e){toast("Copie impossible sur cet appareil")}};
 const acct=()=>S.user?`<div class="card"><b>Connecté : ${esc(S.user.name)}</b><p class="mut" style="margin:4px 0 10px">${S.user.admin?"Compte administrateur (premier compte créé).":"Compte client."}</p>${S.user.admin?`<button class="btn p w" data-a="view" data-v="admin" style="margin-bottom:8px">Ouvrir l’espace admin</button>`:""}<button class="btn w" data-a="out">Se déconnecter</button></div>`:`<div class="card"><b>Tu n’es pas connecté</b><p class="mut" style="margin:4px 0 10px">Un compte te permet de suivre tes commandes et de parrainer tes proches.</p><button class="btn p w" data-a="gate">Se connecter ou s’inscrire</button></div>`;
@@ -138,7 +140,7 @@ async function auth(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+23
  S.user=u;S.gate=false;f.gw=f.gc="";render()}
 const V={
 fil:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),ok=x=>S.orders.some(o=>o.u===x.phone&&o.step===3),n=F.filter(ok).length;
- return `<h2 style="margin-top:0">Mes filleuls</h2><div class="card"><div class="row"><span>Filleuls inscrits</span><b>${F.length}</b></div><div class="row"><span>Première commande livrée</span><b>${n}</b></div><div class="row"><span>Remise en réserve</span><b>${Math.min(n*REF.pct,REF.cap)} %</b></div></div>${F.length?F.map(x=>`<div class="card row"><b>${esc(x.name.split(" ")[0])}</b><span class="mut">${ok(x)?"Commande livrée : remise acquise":"Inscrit, en attente de commande"}</span></div>`).join(""):`<div class="card"><b>Aucun filleul pour l’instant</b><p class="mut" style="margin:4px 0 10px">Partage ton code ${c} : quand un proche s’inscrit avec, il apparaît ici.</p><button class="btn p w" data-a="tab" data-t="ref">Voir mon code</button></div>`}<p class="mut">Un seul niveau : tu vois uniquement les personnes que tu as parrainées directement. Aucune commission, aucun argent versé.</p>`},
+ return `<h2 style="margin-top:0">Mes filleuls</h2><div class="card"><div class="row"><span>Filleuls inscrits</span><b>${F.length}</b></div><div class="row"><span>Première commande livrée</span><b>${n}</b></div><div class="row"><span>Bon d’achat disponible</span><b>${fmt(credit())}</b></div></div>${F.length?F.map(x=>`<div class="card row"><b>${esc(x.name.split(" ")[0])}</b><span class="mut">${ok(x)?"Commande livrée : bon d’achat acquis":"Inscrit, en attente de commande"}</span></div>`).join(""):`<div class="card"><b>Aucun filleul pour l’instant</b><p class="mut" style="margin:4px 0 10px">Partage ton code ${c} : quand un proche s’inscrit avec, il apparaît ici.</p><button class="btn p w" data-a="tab" data-t="ref">Voir mon code</button></div>`}<p class="mut">Un seul niveau : tu vois uniquement les personnes que tu as parrainées directement. Aucune commission, aucun argent versé.</p>`},
 admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div class="card">Accès réservé au premier compte créé.</div>`;
  const T=[["ov","Aperçu"],["or","Commandes"],["pr","Produits"],["li","Livraison"],["pm","Promos"],["cl","Clients"]],O=S.orders,ca=O.reduce((a,o)=>a+o.tot,0),low=[];
  PRODUCTS.forEach(p=>p.f.forEach(f=>{if(f.s<=10)low.push(p.n+" ("+f.l+") : "+f.s)}));
@@ -160,9 +162,9 @@ detail:()=>{const p=PRODUCTS.find(x=>x.id===S.pid),f=p.f[S.fi];return `${back()}
  <button class="btn p w" data-a="add" ${f.s<1?"disabled":""}>${"Prendre "+(f.l.startsWith("Palette")?"la ":"le ")+f.l.split(" ")[0].toLowerCase()} · ${fmt(f.p*S.q)}</button>
  <p class="mut" style="margin:12px 0 0">Échange possible sous 7 jours si le produit est neuf et non ouvert. Date limite de consommation : ${p.dlc} minimum à la réception.</p>
  <div class="card"><b>Avis</b><p class="mut" style="margin:4px 0 0">Les avis sont réservés aux acheteurs dont la commande a été livrée. Aucun avis pour l’instant.</p></div>`},
-cart:()=>{if(!S.cart.length)return `${back()}<h2>Panier</h2><div class="card">Ton panier est vide. <button class="btn p" style="margin-top:10px" data-a="tab" data-t="prod">Voir les produits</button></div>`;
- const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,free=lvl()[0]==="Or",fee=free?0:COUNTRIES.find(c=>c[0]===S.country)[1],tot=st-rem+fee,e=S.err;
- return `${back()}<h2>Panier</h2>${S.cart.map((x,i)=>{const p=PRODUCTS.find(y=>y.id===x.pid);return `<div class="card"><b>${p.n}</b><div class="mut">${p.f[x.fi].l}</div><div class="row"><div class="qty"><button data-a="cq" data-i="${i}" data-v="-1" aria-label="Moins">−</button><b style="min-width:32px;text-align:center">${x.q}</b><button data-a="cq" data-i="${i}" data-v="1" aria-label="Plus">+</button></div><b>${fmt(p.f[x.fi].p*x.q)}</b></div></div>`}).join("")}
+cart:()=>{if(!S.cart.length)return `${back()}<h2>Ma commande</h2><div class="card">Aucun produit choisi. <button class="btn p" style="margin-top:10px" data-a="tab" data-t="prod">Voir les produits</button></div>`;
+ const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,free=lvl()[0]==="Or",fee=free?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0,tot=st-rem-vc+fee,e=S.err;
+ return `${back()}<h2>Ma commande</h2>${S.cart.map((x,i)=>{const p=PRODUCTS.find(y=>y.id===x.pid);return `<div class="card"><b>${p.n}</b><div class="mut">${p.f[x.fi].l}</div><div class="row"><div class="qty"><button data-a="cq" data-i="${i}" data-v="-1" aria-label="Moins">−</button><b style="min-width:32px;text-align:center">${x.q}</b><button data-a="cq" data-i="${i}" data-v="1" aria-label="Plus">+</button></div><b>${fmt(p.f[x.fi].p*x.q)}</b></div></div>`}).join("")}
  <div class="card"><label for="pc"><b>Code promo</b></label><div style="display:flex;gap:8px"><input id="pc" class="in" placeholder="Ex. BIENVENUE10" style="margin-bottom:0"><button class="btn" data-a="promo">Appliquer</button></div>${S.promo?`<p class="mut" style="margin:8px 0 0">${pm.txt} appliqué.</p>`:e.promo?`<p class="err">${e.promo}</p>`:""}</div>
  <div class="card"><label for="co"><b>Pays de livraison</b></label><select id="co" class="in" data-f="country">${COUNTRIES.map(c=>`<option ${c[0]===S.country?"selected":""}>${c[0]}</option>`).join("")}</select>
  <div class="opt ${S.mode==="ville"?"on":""}" data-a="mode" data-v="ville" role="button" tabindex="0">Livraison en ville</div><div class="opt ${S.mode==="agence"?"on":""}" data-a="mode" data-v="agence" role="button" tabindex="0">Envoi vers une autre ville par agence de transport</div></div>
@@ -171,15 +173,15 @@ cart:()=>{if(!S.cart.length)return `${back()}<h2>Panier</h2><div class="card">To
  <input class="in" data-f="n" placeholder="Nom complet" value="${S.f.n}" autocomplete="name">${e.n?`<p class="err">${e.n}</p>`:""}
  <input class="in" data-f="t" placeholder="Téléphone (9 chiffres)" inputmode="numeric" value="${S.f.t}" autocomplete="tel">${e.t?`<p class="err">${e.t}</p>`:""}
  <input class="in" data-f="v" placeholder="Ville et adresse de livraison" value="${S.f.v}">${e.v?`<p class="err">${e.v}</p>`:""}</div>
- <div class="card"><div class="row"><span>Sous-total</span><span>${fmt(st)}</span></div>${rem?`<div class="row"><span>Remise ${pm.pct} %</span><span>− ${fmt(rem)}</span></div>`:""}<div class="row"><span>Livraison ${S.country}${free?" (niveau Or)":""}</span><span>${fee?fmt(fee):"Offerte"}</span></div><div class="row tot"><span>Total</span><span>${fmt(tot)}</span></div></div>
+ <div class="card"><div class="row"><span>Sous-total</span><span>${fmt(st)}</span></div>${rem?`<div class="row"><span>Remise ${pm.pct} %</span><span>− ${fmt(rem)}</span></div>`:""}${vc?`<div class="row"><span>Bon d’achat parrainage</span><span>− ${fmt(vc)}</span></div>`:""}<div class="row"><span>Livraison ${S.country}${free?" (niveau Or)":""}</span><span>${fee?fmt(fee):"Offerte"}</span></div><div class="row tot"><span>Total</span><span>${fmt(tot)}</span></div></div>
  <button class="btn p w" data-a="order" ${S.busy?"disabled":""}>${S.busy?"Confirme sur ton téléphone…":S.pay==="liv"?"Valider la commande":"Payer "+fmt(tot)}</button><p class="mut">Paiement simulé dans ce prototype. Aucun dépôt ni portefeuille : chaque paiement règle une seule commande.</p>`},
 ref:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),n=F.filter(x=>S.orders.some(o=>o.u===x.phone&&o.step===3)).length,lk=refLink();
  return `<h2 style="margin-top:0">Parrainage</h2>
-<div class="ban" style="border-left-width:0"><div class="grid" style="gap:10px">${[[F.length,"Filleuls inscrits"],[n,"Premières commandes livrées"],[Math.min(n*REF.pct,REF.cap)+" %","Remise en réserve"],[REF.cap+" %","Plafond de remise"]].map(k=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 8px;text-align:center"><b style="font:700 24px 'Plus Jakarta Sans';display:block">${k[0]}</b><span style="font-size:13px;opacity:.85">${k[1]}</span></div>`).join("")}</div></div>
+<div class="ban" style="border-left-width:0"><div class="grid" style="gap:10px">${[[F.length,"Filleuls inscrits"],[n,"Premières commandes livrées"],[fmt(credit()),"Bon d’achat disponible"],[REF.pct+" %","Bon par filleul"]].map(k=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 8px;text-align:center"><b style="font:700 24px 'Plus Jakarta Sans';display:block">${k[0]}</b><span style="font-size:13px;opacity:.85">${k[1]}</span></div>`).join("")}</div></div>
 <div class="card" style="margin-top:12px"><b>Mon lien d’invitation</b><div style="border:2px dashed var(--acc);border-radius:12px;padding:12px;margin:10px 0;word-break:break-all;color:var(--acc);font-weight:600">${esc(lk)}</div><button class="btn p w" data-a="copylink">Copier le lien</button></div>
 <div class="card"><span class="mut" style="font-size:12px;letter-spacing:.08em">CODE DE PARRAINAGE</span><div class="row"><b style="font:800 28px 'Plus Jakarta Sans';letter-spacing:.06em">${c}</b><button class="btn" data-a="copycode">Copier</button></div></div>
 <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn" style="flex:1;background:#15803D;border-color:#15803D;color:#fff" data-a="wa">${ic("chat")} WhatsApp</button><button class="btn p" style="flex:1" data-a="tg">${ic("send")} Telegram</button></div>
-<div class="card"><b>Comment ça marche</b><ul class="mut" style="padding-left:18px;margin:8px 0 0"><li>Ton filleul s’inscrit avec ton lien ou ton code.</li><li>Quand sa première commande est livrée, tu gagnes ${REF.pct} % de remise sur ta prochaine commande.</li><li>Les remises en réserve sont plafonnées à ${REF.cap} %.</li></ul><p class="mut" style="margin:10px 0 0">Un seul niveau. Aucune commission, aucun argent versé.</p></div>
+<div class="card"><b>Comment ça marche</b><ul class="mut" style="padding-left:18px;margin:8px 0 0"><li>Ton filleul s’inscrit avec ton lien ou ton code.</li><li>Quand sa première commande est livrée, tu reçois un bon d’achat égal à ${REF.pct} % de la somme qu’il a dépensée.</li><li>Le bon se déduit automatiquement de ta prochaine commande. Les bons s’additionnent, sans limite. Ils ne se retirent pas et ne s’échangent pas contre de l’argent.</li></ul><p class="mut" style="margin:10px 0 0">Un seul niveau. Aucune commission, aucun argent versé.</p></div>
 <button class="btn w" data-a="tab" data-t="fil">Voir mes filleuls</button>`},
 share:()=>`<h2 style="margin-top:0">Partager</h2><div class="card"><p style="margin-top:0">Fais découvrir FDKM à tes proches et à tes clients.</p><button class="btn p w" data-a="wa" style="margin-bottom:8px">${ic("chat")} Envoyer sur WhatsApp</button><button class="btn w" data-a="copy">Copier le message</button></div>`,
 acc:()=>{const l=lvl(),n=S.orders.filter(o=>o.step===3).length;return `<h2 style="margin-top:0">Compte</h2>
@@ -196,7 +198,7 @@ help:()=>`${back()}<h2>Aide et support</h2><div class="card"><b>WhatsApp FDKM</b
 const TABS=[["home","Accueil","home"],["ref","Parrainage","gift"],["fil","Filleuls","users"],["acc","Compte","user"]];
 function render(){const g=$("#gate");g.hidden=!S.gate;if(S.gate){g.innerHTML=gate();return}const v=S.view||S.tab;$("#app").innerHTML=(S.view==="detail"?V.detail:V[v])();
  $("#nav").innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${!S.view&&S.tab===t[0]?"on":""}" ${!S.view&&S.tab===t[0]?'aria-current="page"':""}>${ic(t[2])}${t[1]}</button>`).join("");
- const n=S.cart.reduce((a,x)=>a+x.q,0);$("#cc").hidden=!n;$("#cc").textContent=n;window.scrollTo(0,0)}
+ window.scrollTo(0,0)}
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)}
 const MSG=()=>`Découvre FDKM : boissons livrées dans 17 pays. Utilise mon code ${myCode()} pour ta première commande : ${refLink()}`;
 
@@ -208,8 +210,7 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode"].includes(
  else if(a==="open"){S.pid=d.id;S.fi=0;S.q=1;S.view="detail";go()}
  else if(a==="fmt"){S.fi=+d.v;go();}
  else if(a==="dq"){S.q=Math.max(1,S.q+ +d.v);go()}
- else if(a==="add"){const p=PRODUCTS.find(x=>x.id===S.pid),ex=S.cart.find(x=>x.pid===S.pid&&x.fi===S.fi);const have=(ex?ex.q:0)+S.q;
-  if(have>p.f[S.fi].s)return toast("Stock insuffisant pour cette quantité.");ex?ex.q=have:S.cart.push({pid:S.pid,fi:S.fi,q:S.q});toast("Ajouté au panier");go()}
+ else if(a==="add"){const p=PRODUCTS.find(x=>x.id===S.pid);if(S.q>p.f[S.fi].s)return toast("Stock insuffisant pour cette quantité.");S.cart=[{pid:S.pid,fi:S.fi,q:S.q}];S.view="cart";go()}
  else if(a==="cq"){const x=S.cart[+d.i];x.q+= +d.v;if(x.q<1)S.cart.splice(+d.i,1);else if(x.q>PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s)x.q--;go()}
  else if(a==="cat"){S.cat=d.v;go()}else if(a==="pr"){S.pr=+d.v;go()}
  else if(a==="mode"){S.mode=d.v;if(d.v==="agence"&&S.pay==="liv")S.pay="momo";go()}
@@ -217,8 +218,8 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode"].includes(
  else if(a==="promo"){const c=$("#pc").value.trim().toUpperCase();if(PROMOS[c]){S.promo=c;S.err.promo=""}else S.err.promo="Ce code n’existe pas ou a expiré.";go()}
  else if(a==="order"){const e={};if(S.f.n.trim().length<3)e.n="Entre ton nom complet.";if(!/^\d{9}$/.test(S.f.t.replace(/\s/g,"")))e.t="Le numéro doit contenir 9 chiffres.";if(S.f.v.trim().length<3)e.v="Indique la ville et l’adresse.";S.err=e;if(Object.keys(e).length)return go();
   S.busy=true;go();/* BRANCHER ICI : appel au prestataire de paiement agréé (MTN MoMo / Orange Money), puis création de la commande côté serveur. */
-  setTimeout(()=>{const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1];
-   S.orders.unshift({id:"FD"+String(Date.now()).slice(-5),tot:st-rem+fee,country:S.country,pay:{momo:"MTN MoMo",om:"Orange Money",liv:"À la livraison"}[S.pay],step:0,u:S.user&&S.user.phone,cl:S.f.n,ph:S.f.t,v:S.f.v,ln:S.cart.map(x=>PRODUCTS.find(p=>p.id===x.pid).n+" × "+x.q).join(", ")});S.cart.forEach(x=>{PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s-=x.q});log("Nouvelle commande "+S.orders[0].id+" : "+fmt(S.orders[0].tot));
+  setTimeout(()=>{const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0;if(vc){S.user.used=(S.user.used||0)+vc;try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}}
+   S.orders.unshift({id:"FD"+String(Date.now()).slice(-5),tot:st-rem-vc+fee,sub:st,country:S.country,pay:{momo:"MTN MoMo",om:"Orange Money",liv:"À la livraison"}[S.pay],step:0,u:S.user&&S.user.phone,cl:S.f.n,ph:S.f.t,v:S.f.v,ln:S.cart.map(x=>PRODUCTS.find(p=>p.id===x.pid).n+" × "+x.q).join(", ")});S.cart.forEach(x=>{PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s-=x.q});log("Nouvelle commande "+S.orders[0].id+" : "+fmt(S.orders[0].tot));
    S.cart=[];S.promo=null;S.busy=false;S.view=null;S.tab="acc";go();toast("Commande enregistrée")},1200)}
  else if(a==="adv"){const o=S.orders[+d.i];if(o.step<3){o.step++;log("Commande "+o.id+" : "+STEPS[o.step])}go()}
  else if(a==="adm"){S.adm=d.v;S.err={};go()}
