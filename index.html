@@ -54,6 +54,22 @@ nav button.on{color:var(--acc);font-weight:600}
 #gate{position:fixed;inset:0;z-index:20;background:var(--pri);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .gt{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:#fff;font-weight:600;cursor:pointer}.gt.on{background:var(--accb)}
 .gc{background:var(--card);border-radius:14px;padding:18px;margin-top:14px;color:var(--tx)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.wal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--pri);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;border-left:6px solid var(--acc)}
+.wal small{display:block;font-size:12px;opacity:.75}.wal .bal{font:700 22px "Plus Jakarta Sans",Inter,sans-serif}
+.dpb{position:relative;overflow:hidden;animation:pul 2s ease-out infinite}
+.dpb svg{animation:bnc 1.6s ease-in-out infinite}
+.dpb::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shn 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes pul{0%{box-shadow:0 0 0 0 rgba(16,185,129,.6)}70%{box-shadow:0 0 0 14px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+@keyframes shn{0%{left:-60%}60%,100%{left:130%}}
+@keyframes bnc{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-8deg)}}
+@media (prefers-reduced-motion:reduce){.dpb,.dpb svg,.dpb::after{animation:none}}
+.dh{display:flex;align-items:center;gap:8px;background:var(--pri);color:#fff;border-radius:12px;padding:6px 8px;margin-bottom:12px}.dh h1{flex:1;font-size:18px}
+.dgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:6px}
+.amt{min-height:56px;border-radius:12px;border:1.5px solid var(--ln);background:var(--card);font-weight:700;font-size:13px;line-height:1.25;cursor:pointer}
+.amt.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--ph);color:var(--acc)}
+.st{display:flex;gap:8px;align-items:center;margin:18px 0 10px}.st::before{content:"";width:4px;height:20px;border-radius:2px;background:var(--acc)}.st b{font:700 16px "Plus Jakarta Sans",Inter,sans-serif}
+.ins{display:flex;gap:12px;align-items:flex-start;margin:12px 0}.ins i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font:700 14px Inter;display:grid;place-items:center;font-style:normal}.ins span{color:var(--mut)}
 </style></head><body>
 <header><div class="logo">FDKM<small>Boissons, livrées chez vous</small></div>
 </header>
@@ -84,7 +100,7 @@ const S={gate:true,gt:"up",user:null,adm:"ov",log:[],tab:"home",view:null,pid:nu
 let U=[];try{U=JSON.parse(localStorage.getItem("fdkm_u")||"[]")}catch(e){}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),log=m=>S.log.unshift({t:new Date().toLocaleString("fr-FR"),m});
 const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")+" XAF";
-const ICO={home:"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",box:"M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",gift:"M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7c-2 0-4-1-4-3s3-2 4 3zM12 7c2 0 4-1 4-3s-3-2-4 3z",share:"M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",back:"M15 18l-6-6 6-6",chat:"M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.5A9 9 0 1 1 21 12z",users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",send:"M22 2L11 13M22 2l-7 20-4-9-9-4z",star:"M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.3 5.7 21l1.5-7L2 9.3l7-.8z"};
+const ICO={home:"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",box:"M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",gift:"M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7c-2 0-4-1-4-3s3-2 4 3zM12 7c2 0 4-1 4-3s-3-2-4 3z",share:"M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",back:"M15 18l-6-6 6-6",chat:"M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.5A9 9 0 1 1 21 12z",users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",send:"M22 2L11 13M22 2l-7 20-4-9-9-4z",star:"M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.3 5.7 21l1.5-7L2 9.3l7-.8z",wallet:"M20 7H5a2 2 0 0 1 0-4h13v4zM3 5v14a2 2 0 0 0 2 2h15V7M16 14h.01",plus:"M12 5v14M5 12h14",hist:"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",phone:"M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg>`;
 const sub=l=>l.reduce((a,x)=>a+PRODUCTS.find(p=>p.id===x.pid).f[x.fi].p*x.q,0);
 const lvl=()=>{const n=S.orders.filter(o=>o.step===3).length;return LEVELS.filter(l=>n>=l[1]).pop()};
@@ -138,7 +154,33 @@ async function auth(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+23
   u={name:f.gn.trim(),phone:ph,h:hp,admin:!U.length,ref:(f.rc||"").trim().toUpperCase()};U.push(u);try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}log("Nouveau compte : "+u.name+(u.admin?" (administrateur)":"")+(u.ref?", code parrain "+u.ref:""))}
  try{localStorage.setItem("fdkm_s",ph)}catch(e){}
  S.user=u;S.gate=false;f.gw=f.gc="";render()}
+/* ============ DÉPÔT (solde FDKM) ============
+   Le solde sert uniquement à payer des commandes : ni retrait, ni transfert, ni argent versé pour le parrainage.
+   BRANCHER ICI : solde, dépôts et paiement Mobile Money doivent être gérés côté serveur (prestataire de paiement agréé). */
+const MINDEP=4000,DEPA=[4000,7000,12000,18000,35000,70000,150000,400000],DEPC=["Cameroun","Côte d’Ivoire","Burkina Faso","Togo","Sénégal"];
+S.dm=0;S.dc="Cameroun";S.dbusy=false;
+const sv=()=>{try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}};
+const bal=()=>(S.user&&S.user.bal)||0,depOk=()=>S.dm>=MINDEP&&!!S.dc;
+const wal=()=>`<div class="wal"><div><small>Solde FDKM</small><span class="bal">${fmt(bal())}</span></div><button class="btn p dpb" data-a="view" data-v="dep">${ic("plus")} Dépôt</button></div>`;
+function depUpd(){const b=$("#dpb");if(b)b.disabled=!depOk()||S.dbusy;document.querySelectorAll(".amt").forEach(x=>x.classList.toggle("on",+x.dataset.v===S.dm));const m=$("#dme");if(m)m.hidden=!(S.dm>0&&S.dm<MINDEP)}
 const V={
+dep:()=>{const sp=n=>n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ");
+ return `<div class="dh"><button class="ib" data-a="back" aria-label="Retour">${ic("back")}</button><h1>Faire un dépôt</h1><button class="ib" data-a="view" data-v="dh" aria-label="Historique des dépôts">${ic("hist")}</button></div>
+<div class="card"><div class="st" style="margin-top:0"><b>Dépôt montant</b></div>
+<div style="position:relative"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);margin-top:-3px;font-weight:700;color:var(--acc)">XAF</span><input id="da" class="in" style="padding-left:58px;min-height:52px;font-weight:600" inputmode="numeric" placeholder="Saisis le montant" value="${S.dm||""}" autocomplete="off" aria-label="Montant du dépôt"></div>
+<p id="dme" class="err" ${S.dm>0&&S.dm<MINDEP?"":"hidden"}>Le montant minimum est ${sp(MINDEP)} XAF.</p>
+<div class="dgrid">${DEPA.map(n=>`<button class="amt ${S.dm===n?"on":""}" data-a="dp" data-v="${n}" data-n="${n}">${sp(n)}<br>XAF</button>`).join("")}</div>
+<div class="st"><b>Méthode de paiement</b></div>
+${DEPC.map(c=>`<div class="opt ${S.dc===c?"on":""}" data-a="dc" data-v="${c}" role="button" tabindex="0">${ic("phone")}<div style="flex:1"><b>${c}</b><br><span class="mut">Mobile Money</span></div></div>`).join("")}
+<button id="dpb" class="btn p w" data-a="dpay" style="min-height:52px;margin-top:8px" ${depOk()&&!S.dbusy?"":"disabled"}>${S.dbusy?"Confirme sur ton téléphone…":"PAYER"}</button></div>
+<a class="card" href="https://wa.me/${STORE.wa}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--ph)"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--acc)">${ic("help")}</span><span style="flex:1"><b>Dépôt Assistance</b><br><span class="mut">Un problème avec ton dépôt ? Contacte notre service client.</span></span></a>
+<div class="card"><div class="st" style="margin-top:0"><b>Instructions</b></div>
+<div class="ins"><i>1</i><span>Le montant minimum de dépôt est de ${sp(MINDEP)} XAF.</span></div>
+<div class="ins"><i>2</i><span>Saisis le montant, choisis ta méthode de paiement puis appuie sur PAYER.</span></div>
+<div class="ins"><i>3</i><span>Sur la page de paiement, choisis ton opérateur, saisis ton numéro Mobile Money et confirme.</span></div>
+<div class="ins"><i>4</i><span>Si ton dépôt n’est pas crédité sous 20 minutes, signale-le avec le bouton Dépôt Assistance ci-dessus.</span></div></div>
+<p class="mut">Paiement simulé dans ce prototype : aucun argent réel n’est prélevé. Le solde sert uniquement à payer tes commandes FDKM : il ne se retire pas et ne se transfère pas.</p>`},
+dh:()=>{const L=(S.user&&S.user.dep)||[];return `<button class="btn" data-a="view" data-v="dep">${ic("back")} Retour</button><h2>Historique des dépôts</h2>`+(L.length?L.map(d=>`<div class="card"><div class="row"><b>${d.id}</b><b class="pr">+ ${fmt(d.amt)}</b></div><div class="mut">${esc(d.c)} · ${d.t}</div></div>`).join(""):`<div class="card mut">Aucun dépôt pour l’instant.</div>`)},
 fil:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),ok=x=>S.orders.some(o=>o.u===x.phone&&o.step===3),n=F.filter(ok).length;
  return `<h2 style="margin-top:0">Mes filleuls</h2><div class="card"><div class="row"><span>Filleuls inscrits</span><b>${F.length}</b></div><div class="row"><span>Première commande livrée</span><b>${n}</b></div><div class="row"><span>Bon d’achat disponible</span><b>${fmt(credit())}</b></div></div>${F.length?F.map(x=>`<div class="card row"><b>${esc(x.name.split(" ")[0])}</b><span class="mut">${ok(x)?"Commande livrée : bon d’achat acquis":"Inscrit, en attente de commande"}</span></div>`).join(""):`<div class="card"><b>Aucun filleul pour l’instant</b><p class="mut" style="margin:4px 0 10px">Partage ton code ${c} : quand un proche s’inscrit avec, il apparaît ici.</p><button class="btn p w" data-a="tab" data-t="ref">Voir mon code</button></div>`}<p class="mut">Un seul niveau : tu vois uniquement les personnes que tu as parrainées directement. Aucune commission, aucun argent versé.</p>`},
 admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div class="card">Accès réservé au premier compte créé.</div>`;
@@ -152,7 +194,7 @@ admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div 
  pm:`<div class="card"><b>Créer un code promo</b><p class="mut" style="margin:4px 0 8px">Réduction sur un achat uniquement, jamais d’argent versé.</p><input id="nc" class="in" placeholder="Code (ex. NOEL10)"><input id="np" class="in" type="number" placeholder="Réduction en % (1 à 30)">${S.err.pm?`<p class="err">${S.err.pm}</p>`:""}<button class="btn p w" data-a="addpromo">Créer le code</button></div>${Object.keys(PROMOS).map(k=>`<div class="card row"><b>${esc(k)}</b><span>${PROMOS[k].pct} %</span></div>`).join("")}`,
  cl:U.length?U.map(u=>`<div class="card"><b>${esc(u.name)}</b>${u.admin?" · admin":""}<div class="mut">${esc(u.phone)}${u.ref?" · parrain "+esc(u.ref):""}</div></div>`).join(""):`<div class="card mut">Aucun compte créé.</div>`};
  return `${back()}<h2>Espace admin</h2><div class="chips">${T.map(t=>`<button class="chip ${S.adm===t[0]?"on":""}" data-a="adm" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>${P[S.adm]}`},
-home:()=>`<div class="ban"><h1>Tes boissons en gros, livrées dans 17 pays</h1><p>Invite un ami : quand sa première commande est livrée, tu reçois une remise sur ta prochaine commande. Aucun argent versé.</p><button class="btn p" data-a="tab" data-t="ref">Voir le parrainage</button></div>
+home:()=>`${wal()}<div class="ban"><h1>Tes boissons en gros, livrées dans 17 pays</h1><p>Invite un ami : quand sa première commande est livrée, tu reçois une remise sur ta prochaine commande. Aucun argent versé.</p><button class="btn p" data-a="tab" data-t="ref">Voir le parrainage</button></div>
  <div class="qa"><button data-a="tab" data-t="ref">${ic("gift")}Parrainage</button><button data-a="view" data-v="lvl">${ic("star")}Avantages</button><button data-a="view" data-v="help">${ic("chat")}Aide</button></div>
  <h2 style="margin-top:20px">Nos produits</h2>${shop()}`,
 
@@ -168,13 +210,13 @@ cart:()=>{if(!S.cart.length)return `${back()}<h2>Ma commande</h2><div class="car
  <div class="card"><label for="pc"><b>Code promo</b></label><div style="display:flex;gap:8px"><input id="pc" class="in" placeholder="Ex. BIENVENUE10" style="margin-bottom:0"><button class="btn" data-a="promo">Appliquer</button></div>${S.promo?`<p class="mut" style="margin:8px 0 0">${pm.txt} appliqué.</p>`:e.promo?`<p class="err">${e.promo}</p>`:""}</div>
  <div class="card"><label for="co"><b>Pays de livraison</b></label><select id="co" class="in" data-f="country">${COUNTRIES.map(c=>`<option ${c[0]===S.country?"selected":""}>${c[0]}</option>`).join("")}</select>
  <div class="opt ${S.mode==="ville"?"on":""}" data-a="mode" data-v="ville" role="button" tabindex="0">Livraison en ville</div><div class="opt ${S.mode==="agence"?"on":""}" data-a="mode" data-v="agence" role="button" tabindex="0">Envoi vers une autre ville par agence de transport</div></div>
- <div class="card"><b>Paiement</b><div style="height:8px"></div>${[["momo","MTN MoMo"],["om","Orange Money"],...(S.mode==="ville"?[["liv","Paiement à la livraison"]]:[])].map(m=>`<div class="opt ${S.pay===m[0]?"on":""}" data-a="pay" data-v="${m[0]}" role="button" tabindex="0">${m[1]}</div>`).join("")}</div>
+ <div class="card"><b>Paiement</b><div style="height:8px"></div>${[["momo","MTN MoMo"],["om","Orange Money"],...(S.user?[["wallet","Solde FDKM · "+fmt(bal())]]:[]),...(S.mode==="ville"?[["liv","Paiement à la livraison"]]:[])].map(m=>`<div class="opt ${S.pay===m[0]?"on":""}" data-a="pay" data-v="${m[0]}" role="button" tabindex="0">${m[1]}</div>`).join("")}</div>
  <div class="card"><b>Tes informations</b><div style="height:8px"></div>
  <input class="in" data-f="n" placeholder="Nom complet" value="${S.f.n}" autocomplete="name">${e.n?`<p class="err">${e.n}</p>`:""}
  <input class="in" data-f="t" placeholder="Téléphone (9 chiffres)" inputmode="numeric" value="${S.f.t}" autocomplete="tel">${e.t?`<p class="err">${e.t}</p>`:""}
  <input class="in" data-f="v" placeholder="Ville et adresse de livraison" value="${S.f.v}">${e.v?`<p class="err">${e.v}</p>`:""}</div>
  <div class="card"><div class="row"><span>Sous-total</span><span>${fmt(st)}</span></div>${rem?`<div class="row"><span>Remise ${pm.pct} %</span><span>− ${fmt(rem)}</span></div>`:""}${vc?`<div class="row"><span>Bon d’achat parrainage</span><span>− ${fmt(vc)}</span></div>`:""}<div class="row"><span>Livraison ${S.country}${free?" (niveau Or)":""}</span><span>${fee?fmt(fee):"Offerte"}</span></div><div class="row tot"><span>Total</span><span>${fmt(tot)}</span></div></div>
- <button class="btn p w" data-a="order" ${S.busy?"disabled":""}>${S.busy?"Confirme sur ton téléphone…":S.pay==="liv"?"Valider la commande":"Payer "+fmt(tot)}</button><p class="mut">Paiement simulé dans ce prototype. Aucun dépôt ni portefeuille : chaque paiement règle une seule commande.</p>`},
+ <button class="btn p w" data-a="order" ${S.busy?"disabled":""}>${S.busy?"Confirme sur ton téléphone…":S.pay==="liv"?"Valider la commande":"Payer "+fmt(tot)}</button><p class="mut">Paiement simulé dans ce prototype. Le solde FDKM sert uniquement à payer tes commandes : il ne se retire pas et ne se transfère pas.</p>`},
 ref:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),n=F.filter(x=>S.orders.some(o=>o.u===x.phone&&o.step===3)).length,lk=refLink();
  return `<h2 style="margin-top:0">Parrainage</h2>
 <div class="ban" style="border-left-width:0"><div class="grid" style="gap:10px">${[[F.length,"Filleuls inscrits"],[n,"Premières commandes livrées"],[fmt(credit()),"Bon d’achat disponible"],[REF.pct+" %","Bon par filleul"]].map(k=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 8px;text-align:center"><b style="font:700 24px 'Plus Jakarta Sans';display:block">${k[0]}</b><span style="font-size:13px;opacity:.85">${k[1]}</span></div>`).join("")}</div></div>
@@ -184,14 +226,14 @@ ref:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),n=F.filter(x=>S.orders.some(o
 <div class="card"><b>Comment ça marche</b><ul class="mut" style="padding-left:18px;margin:8px 0 0"><li>Ton filleul s’inscrit avec ton lien ou ton code.</li><li>Quand sa première commande est livrée, tu reçois un bon d’achat égal à ${REF.pct} % de la somme qu’il a dépensée.</li><li>Le bon se déduit automatiquement de ta prochaine commande. Les bons s’additionnent, sans limite. Ils ne se retirent pas et ne s’échangent pas contre de l’argent.</li></ul><p class="mut" style="margin:10px 0 0">Un seul niveau. Aucune commission, aucun argent versé.</p></div>
 <button class="btn w" data-a="tab" data-t="fil">Voir mes filleuls</button>`},
 share:()=>`<h2 style="margin-top:0">Partager</h2><div class="card"><p style="margin-top:0">Fais découvrir FDKM à tes proches et à tes clients.</p><button class="btn p w" data-a="wa" style="margin-bottom:8px">${ic("chat")} Envoyer sur WhatsApp</button><button class="btn w" data-a="copy">Copier le message</button></div>`,
-acc:()=>{const l=lvl(),n=S.orders.filter(o=>o.step===3).length;return `<h2 style="margin-top:0">Compte</h2>
+acc:()=>{const l=lvl(),n=S.orders.filter(o=>o.step===3).length;return `<h2 style="margin-top:0">Compte</h2>${wal()}
  <div class="card"><b>Niveau ${l[0]}</b><p class="mut" style="margin:4px 0 0">${n} commande(s) livrée(s). ${l[2]}</p><button class="btn" style="margin-top:10px" data-a="view" data-v="lvl">Voir les niveaux</button></div>
  ${acct()}
  <h2>Mes commandes</h2>${S.orders.length?S.orders.map((o,i)=>`<div class="card"><div class="row"><b>Commande ${o.id}</b><span>${fmt(o.tot)}</span></div><div class="mut">${o.country} · ${o.pay}</div><div class="steps">${STEPS.map((s,j)=>`<i class="${j<=o.step?"on":""}"></i>`).join("")}</div><b>${STEPS[o.step]}</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${o.step<3?`<button class="btn" data-a="adv" data-i="${i}">Simuler l’étape suivante</button>`:o.ex?`<span class="mut">Demande d’échange envoyée</span>`:`<button class="btn" data-a="exch" data-i="${i}">Demander un échange</button>`}</div></div>`).join(""):`<div class="card mut">Aucune commande pour l’instant.</div>`}
  <button class="btn w" data-a="view" data-v="help" style="margin-bottom:8px">Aide et support</button><button class="btn w" data-a="theme">Changer le thème clair / sombre</button>`},
 lvl:()=>`${back()}<h2>Niveaux</h2>${LEVELS.map(l=>`<div class="card"><b>${l[0]}</b> <span class="mut">· dès ${l[1]} commandes livrées</span><p class="mut" style="margin:4px 0 0">${l[2]}</p></div>`).join("")}<p class="mut">Avantages en nature uniquement, jamais d’argent.</p>`,
 help:()=>`${back()}<h2>Aide et support</h2><div class="card"><b>WhatsApp FDKM</b><p class="mut" style="margin:4px 0 10px">${STORE.hours}. Numéro : ${STORE.wa.slice(3)} (+${STORE.wa.slice(0,3)}).</p><a class="btn p w" href="https://wa.me/${STORE.wa}" target="_blank" rel="noopener">${ic("chat")} Écrire sur WhatsApp</a></div>
- ${[["Comment est calculée la livraison ?","Un tarif unique par pays, affiché dans le panier avant de payer."],["Puis-je échanger un produit ?","Oui, sous 7 jours si le produit est neuf et non ouvert."],["Comment payer ?","Par MTN MoMo ou Orange Money. Paiement à la livraison possible en ville."]].map(q=>`<div class="card"><b>${q[0]}</b><p class="mut" style="margin:4px 0 0">${q[1]}</p></div>`).join("")}
+ ${[["Comment est calculée la livraison ?","Un tarif unique par pays, affiché dans le panier avant de payer."],["Puis-je échanger un produit ?","Oui, sous 7 jours si le produit est neuf et non ouvert."],["Comment payer ?","Par MTN MoMo, Orange Money ou avec ton solde FDKM (bouton Dépôt dans Accueil ou Compte). Paiement à la livraison possible en ville."]].map(q=>`<div class="card"><b>${q[0]}</b><p class="mut" style="margin:4px 0 0">${q[1]}</p></div>`).join("")}
  <div class="card"><b>Sécurité</b><p class="mut" style="margin:4px 0 0">FDKM ne te demande jamais ton mot de passe ni ton code secret Mobile Money.</p></div>`};
 
 /* ============ RENDU ============ */
@@ -202,7 +244,7 @@ function render(){const g=$("#gate");g.hidden=!S.gate;if(S.gate){g.innerHTML=gat
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)}
 const MSG=()=>`Découvre FDKM : boissons livrées dans 17 pays. Utilise mon code ${myCode()} pour ta première commande : ${refLink()}`;
 
-function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode"].includes(a),y=scrollY,go=()=>{render();if(keep)scrollTo(0,y)};
+function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode","dp","dc"].includes(a),y=scrollY,go=()=>{render();if(keep)scrollTo(0,y)};
  if(a==="tab"){S.tab=d.t==="prod"?"home":d.t;S.view=null;go()}
  else if(a==="view"){S.view=d.v;go()}
  else if(a==="back"){S.view=null;go()}
@@ -215,11 +257,16 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode"].includes(
  else if(a==="cat"){S.cat=d.v;go()}else if(a==="pr"){S.pr=+d.v;go()}
  else if(a==="mode"){S.mode=d.v;if(d.v==="agence"&&S.pay==="liv")S.pay="momo";go()}
  else if(a==="pay"){S.pay=d.v;go()}
+ else if(a==="dp"){S.dm=+d.v;go()}
+ else if(a==="dc"){S.dc=d.v;go()}
+ else if(a==="dpay"){if(!depOk()||!S.user||S.dbusy)return;S.dbusy=true;go();/* BRANCHER ICI : appel au prestataire de paiement agréé (MTN MoMo / Orange Money), puis crédit du solde côté serveur. */
+  setTimeout(()=>{const u=S.user,amt=S.dm;u.bal=(u.bal||0)+amt;(u.dep=u.dep||[]).unshift({id:"DP"+String(Date.now()).slice(-5),amt,c:S.dc,t:new Date().toLocaleString("fr-FR")});sv();log("Dépôt "+fmt(amt)+" ("+S.dc+") : "+u.name);S.dbusy=false;S.dm=0;S.view=null;go();toast("Dépôt de "+fmt(amt)+" ajouté à ton solde")},1200)}
  else if(a==="promo"){const c=$("#pc").value.trim().toUpperCase();if(PROMOS[c]){S.promo=c;S.err.promo=""}else S.err.promo="Ce code n’existe pas ou a expiré.";go()}
  else if(a==="order"){const e={};if(S.f.n.trim().length<3)e.n="Entre ton nom complet.";if(!/^\d{9}$/.test(S.f.t.replace(/\s/g,"")))e.t="Le numéro doit contenir 9 chiffres.";if(S.f.v.trim().length<3)e.v="Indique la ville et l’adresse.";S.err=e;if(Object.keys(e).length)return go();
+  if(S.pay==="wallet"){const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0;if(!S.user||bal()<st-rem-vc+fee)return toast("Solde insuffisant : fais d’abord un dépôt.")}
   S.busy=true;go();/* BRANCHER ICI : appel au prestataire de paiement agréé (MTN MoMo / Orange Money), puis création de la commande côté serveur. */
-  setTimeout(()=>{const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0;if(vc){S.user.used=(S.user.used||0)+vc;try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}}
-   S.orders.unshift({id:"FD"+String(Date.now()).slice(-5),tot:st-rem-vc+fee,sub:st,country:S.country,pay:{momo:"MTN MoMo",om:"Orange Money",liv:"À la livraison"}[S.pay],step:0,u:S.user&&S.user.phone,cl:S.f.n,ph:S.f.t,v:S.f.v,ln:S.cart.map(x=>PRODUCTS.find(p=>p.id===x.pid).n+" × "+x.q).join(", ")});S.cart.forEach(x=>{PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s-=x.q});log("Nouvelle commande "+S.orders[0].id+" : "+fmt(S.orders[0].tot));
+  setTimeout(()=>{const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0;if(vc){S.user.used=(S.user.used||0)+vc;sv()}if(S.pay==="wallet"&&S.user){S.user.bal=(S.user.bal||0)-(st-rem-vc+fee);sv()}
+   S.orders.unshift({id:"FD"+String(Date.now()).slice(-5),tot:st-rem-vc+fee,sub:st,country:S.country,pay:{momo:"MTN MoMo",om:"Orange Money",wallet:"Solde FDKM",liv:"À la livraison"}[S.pay],step:0,u:S.user&&S.user.phone,cl:S.f.n,ph:S.f.t,v:S.f.v,ln:S.cart.map(x=>PRODUCTS.find(p=>p.id===x.pid).n+" × "+x.q).join(", ")});S.cart.forEach(x=>{PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s-=x.q});log("Nouvelle commande "+S.orders[0].id+" : "+fmt(S.orders[0].tot));
    S.cart=[];S.promo=null;S.busy=false;S.view=null;S.tab="acc";go();toast("Commande enregistrée")},1200)}
  else if(a==="adv"){const o=S.orders[+d.i];if(o.step<3){o.step++;log("Commande "+o.id+" : "+STEPS[o.step])}go()}
  else if(a==="adm"){S.adm=d.v;S.err={};go()}
@@ -240,7 +287,7 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode"].includes(
  else if(a==="copy"){try{navigator.clipboard.writeText(MSG());toast("Message copié")}catch(e){toast("Copie impossible sur cet appareil")}}}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t)act(t.dataset.a,t.dataset)});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".opt[data-a]")){e.preventDefault();e.target.click()}});
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="s"){S.s=t.value;$("#pl").innerHTML=list()}else if(t.dataset.f&&t.dataset.f!=="country")S.f[t.dataset.f]=t.value});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="s"){S.s=t.value;$("#pl").innerHTML=list()}else if(t.id==="da"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.dm=n;t.value=n?String(n):"";depUpd()}else if(t.dataset.f&&t.dataset.f!=="country")S.f[t.dataset.f]=t.value});
 document.addEventListener("change",e=>{const d=e.target.dataset;if(d.f==="country"){S.country=e.target.value;render()}
  else if(d.ad){const n=Math.max(0,+e.target.value||0);if(d.ad==="co"){COUNTRIES[+d.i][1]=n;log("Livraison "+COUNTRIES[+d.i][0]+" : "+fmt(n))}else{const p=PRODUCTS[+d.p];p.f[+d.i][d.ad]=n;log((d.ad==="p"?"Prix":"Stock")+" modifié : "+p.n+" = "+n)}toast("Enregistré")}});
 S.gt=U.length?"in":"up";S.f.rc=(new URLSearchParams(location.search).get("ref")||"").toUpperCase().slice(0,12);
