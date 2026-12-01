@@ -165,8 +165,7 @@ const list=()=>{const m=[[0,1e12],[0,9999],[10000,50000],[50001,1e12]][S.pr];con
  return r.length?`<div class="grid">${r.map(card).join("")}</div>`:`<p class="card">Aucun produit ne correspond. Essaie une autre catégorie ou efface la recherche.</p>`};
 /* BRANCHER ICI : vraie authentification (mots de passe hachés côté serveur). Le rôle admin du premier compte doit être attribué et vérifié côté serveur (règle de base de données), jamais dans le navigateur. */
 const shop=()=>`<label class="sr" for="s" style="position:absolute;left:-9999px">Rechercher</label><div style="position:relative"><input id="s" class="in" style="padding-left:40px" placeholder="Rechercher une boisson" value="${S.s}" autocomplete="off"><span style="position:absolute;left:10px;top:12px;color:var(--mut)">${ic("search")}</span></div>
- <div class="chips">${["Tous","Eaux","Jus","Boissons gazeuses","Énergisantes"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-v="${c}">${c}</button>`).join("")}</div>
- <div class="chips">${["Tous les prix","Moins de 10 000","10 000 à 50 000","Plus de 50 000"].map((c,i)=>`<button class="chip ${S.pr===i?"on":""}" data-a="pr" data-v="${i}">${c}</button>`).join("")}</div><div id="pl">${list()}</div>`;
+<div id="pl">${list()}</div>`;
 /* Code de parrainage propre à chaque compte. BRANCHER ICI : générer et garantir l’unicité côté serveur. */
 const myCode=()=>{const u=S.user;if(!u)return REF.code;if(!u.code){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";u.code="FDKM-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join("");try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}}return u.code};
 /* Bon d’achat = REF.pct % du montant produits de la première commande LIVRÉE de chaque filleul, moins ce qui a déjà été utilisé. BRANCHER ICI : calcul côté serveur. */
