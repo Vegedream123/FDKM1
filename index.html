@@ -32,7 +32,7 @@ button,select,input{font:inherit;color:inherit}
 .pr{color:var(--acc);font-weight:700}.mut{color:var(--mut);font-size:14px}
 .ban{background:var(--pri);color:#fff;border-radius:12px;padding:20px;border-left:6px solid var(--acc)}
 .ban h1{font-size:22px;line-height:1.25}.ban p{margin:8px 0 14px;opacity:.85}
-.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .qa button{background:var(--card);border:1px solid var(--ln);border-radius:12px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
 .chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ln);background:var(--card);cursor:pointer}
@@ -103,6 +103,9 @@ const list=()=>{const m=[[0,1e12],[0,9999],[10000,50000],[50001,1e12]][S.pr];con
  const r=PRODUCTS.filter(p=>(S.cat==="Tous"||p.cat===S.cat)&&(p.n+p.d).toLowerCase().includes(q)&&p.f[0].p>=m[0]&&p.f[0].p<=m[1]);
  return r.length?`<div class="grid">${r.map(card).join("")}</div>`:`<p class="card">Aucun produit ne correspond. Essaie une autre catégorie ou efface la recherche.</p>`};
 /* BRANCHER ICI : vraie authentification (mots de passe hachés côté serveur). Le rôle admin du premier compte doit être attribué et vérifié côté serveur (règle de base de données), jamais dans le navigateur. */
+const shop=()=>`<label class="sr" for="s" style="position:absolute;left:-9999px">Rechercher</label><div style="position:relative"><input id="s" class="in" style="padding-left:40px" placeholder="Rechercher une boisson" value="${S.s}" autocomplete="off"><span style="position:absolute;left:10px;top:12px;color:var(--mut)">${ic("search")}</span></div>
+ <div class="chips">${["Tous","Eaux","Jus","Boissons gazeuses","Énergisantes"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-v="${c}">${c}</button>`).join("")}</div>
+ <div class="chips">${["Tous les prix","Moins de 10 000","10 000 à 50 000","Plus de 50 000"].map((c,i)=>`<button class="chip ${S.pr===i?"on":""}" data-a="pr" data-v="${i}">${c}</button>`).join("")}</div><div id="pl">${list()}</div>`;
 const acct=()=>S.user?`<div class="card"><b>Connecté : ${esc(S.user.name)}</b><p class="mut" style="margin:4px 0 10px">${S.user.admin?"Compte administrateur (premier compte créé).":"Compte client."}</p>${S.user.admin?`<button class="btn p w" data-a="view" data-v="admin" style="margin-bottom:8px">Ouvrir l’espace admin</button>`:""}<button class="btn w" data-a="out">Se déconnecter</button></div>`:`<div class="card"><b>Tu n’es pas connecté</b><p class="mut" style="margin:4px 0 10px">Un compte te permet de suivre tes commandes et de parrainer tes proches.</p><button class="btn p w" data-a="gate">Se connecter ou s’inscrire</button></div>`;
 /* Écran d’accueil : connexion / inscription (téléphone + mot de passe + code de parrainage facultatif). */
 const CC=[["+237","Cameroun"],["+241","Gabon"],["+242","Congo"],["+243","RDC"],["+235","Tchad"],["+236","Centrafrique"],["+227","Niger"],["+229","Bénin"],["+228","Togo"],["+225","Côte d’Ivoire"],["+221","Sénégal"],["+223","Mali"],["+226","Burkina"],["+224","Guinée"],["+245","Guinée-Bissau"],["+233","Ghana"],["+254","Kenya"]];
@@ -142,16 +145,14 @@ admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div 
  cl:U.length?U.map(u=>`<div class="card"><b>${esc(u.name)}</b>${u.admin?" · admin":""}<div class="mut">${esc(u.phone)}${u.ref?" · parrain "+esc(u.ref):""}</div></div>`).join(""):`<div class="card mut">Aucun compte créé.</div>`};
  return `${back()}<h2>Espace admin</h2><div class="chips">${T.map(t=>`<button class="chip ${S.adm===t[0]?"on":""}" data-a="adm" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>${P[S.adm]}`},
 home:()=>`<div class="ban"><h1>Tes boissons en gros, livrées dans 17 pays</h1><p>Invite un ami : quand sa première commande est livrée, tu reçois une remise sur ta prochaine commande. Aucun argent versé.</p><button class="btn p" data-a="tab" data-t="ref">Voir le parrainage</button></div>
- <div class="qa"><button data-a="tab" data-t="prod">${ic("box")}Produits</button><button data-a="tab" data-t="ref">${ic("gift")}Parrainage</button><button data-a="view" data-v="lvl">${ic("star")}Avantages</button><button data-a="view" data-v="help">${ic("chat")}Aide</button></div>
- <h2>Nos boissons</h2><div class="grid">${PRODUCTS.map(card).join("")}</div>`,
-prod:()=>`<h2 style="margin-top:0">Produits</h2><label class="sr" for="s" style="position:absolute;left:-9999px">Rechercher</label><div style="position:relative"><input id="s" class="in" style="padding-left:40px" placeholder="Rechercher une boisson" value="${S.s}" autocomplete="off"><span style="position:absolute;left:10px;top:12px;color:var(--mut)">${ic("search")}</span></div>
- <div class="chips">${["Tous","Eaux","Jus","Boissons gazeuses","Énergisantes"].map(c=>`<button class="chip ${S.cat===c?"on":""}" data-a="cat" data-v="${c}">${c}</button>`).join("")}</div>
- <div class="chips">${["Tous les prix","Moins de 10 000","10 000 à 50 000","Plus de 50 000"].map((c,i)=>`<button class="chip ${S.pr===i?"on":""}" data-a="pr" data-v="${i}">${c}</button>`).join("")}</div><div id="pl">${list()}</div>`,
+ <div class="qa"><button data-a="tab" data-t="ref">${ic("gift")}Parrainage</button><button data-a="view" data-v="lvl">${ic("star")}Avantages</button><button data-a="view" data-v="help">${ic("chat")}Aide</button></div>
+ <h2 style="margin-top:20px">Nos produits</h2>${shop()}`,
+
 detail:()=>{const p=PRODUCTS.find(x=>x.id===S.pid),f=p.f[S.fi];return `${back()}<div class="bimg" style="margin:12px 0">${art(p)}</div><h1 style="font-size:22px">${p.n}</h1><p class="mut">${p.d}</p>
  <h3 style="margin:14px 0 8px">Format</h3>${p.f.map((x,i)=>`<div class="opt ${i===S.fi?"on":""}" data-a="fmt" data-v="${i}" role="button" tabindex="0"><div style="flex:1"><b>${x.l}</b><br><span class="mut">${x.s>0?x.s+" en stock":"Épuisé"}</span></div><span class="pr">${fmt(x.p)}</span></div>`).join("")}
  <div class="row"><span>Quantité</span><div class="qty"><button data-a="dq" data-v="-1" aria-label="Moins">−</button><b style="min-width:32px;text-align:center">${S.q}</b><button data-a="dq" data-v="1" aria-label="Plus">+</button></div></div>
- <button class="btn p w" data-a="add" ${f.s<1?"disabled":""}>Ajouter au panier · ${fmt(f.p*S.q)}</button>
- <div class="card" style="margin-top:14px"><b>Conditions d’échange</b><p class="mut" style="margin:4px 0 0">Échange possible sous 7 jours si le produit est neuf, non ouvert et dans son emballage d’origine. Date limite de consommation : ${p.dlc} minimum à la réception.</p></div>
+ <button class="btn p w" data-a="add" ${f.s<1?"disabled":""}>${"Prendre "+(f.l.startsWith("Palette")?"la ":"le ")+f.l.split(" ")[0].toLowerCase()} · ${fmt(f.p*S.q)}</button>
+ <p class="mut" style="margin:12px 0 0">Échange possible sous 7 jours si le produit est neuf et non ouvert. Date limite de consommation : ${p.dlc} minimum à la réception.</p>
  <div class="card"><b>Avis</b><p class="mut" style="margin:4px 0 0">Les avis sont réservés aux acheteurs dont la commande a été livrée. Aucun avis pour l’instant.</p></div>`},
 cart:()=>{if(!S.cart.length)return `${back()}<h2>Panier</h2><div class="card">Ton panier est vide. <button class="btn p" style="margin-top:10px" data-a="tab" data-t="prod">Voir les produits</button></div>`;
  const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,free=lvl()[0]==="Or",fee=free?0:COUNTRIES.find(c=>c[0]===S.country)[1],tot=st-rem+fee,e=S.err;
@@ -181,15 +182,15 @@ help:()=>`${back()}<h2>Aide et support</h2><div class="card"><b>WhatsApp FDKM</b
  <div class="card"><b>Sécurité</b><p class="mut" style="margin:4px 0 0">FDKM ne te demande jamais ton mot de passe ni ton code secret Mobile Money.</p></div>`};
 
 /* ============ RENDU ============ */
-const TABS=[["home","Accueil","home"],["prod","Produits","box"],["ref","Parrainage","gift"],["share","Partager","share"],["acc","Compte","user"]];
+const TABS=[["home","Accueil","home"],["ref","Parrainage","gift"],["share","Partager","share"],["acc","Compte","user"]];
 function render(){const g=$("#gate");g.hidden=!S.gate;if(S.gate){g.innerHTML=gate();return}const v=S.view||S.tab;$("#app").innerHTML=(S.view==="detail"?V.detail:V[v])();
  $("#nav").innerHTML=TABS.map(t=>`<button data-a="tab" data-t="${t[0]}" class="${!S.view&&S.tab===t[0]?"on":""}" ${!S.view&&S.tab===t[0]?'aria-current="page"':""}>${ic(t[2])}${t[1]}</button>`).join("");
  const n=S.cart.reduce((a,x)=>a+x.q,0);$("#cc").hidden=!n;$("#cc").textContent=n;window.scrollTo(0,0)}
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400)}
 const MSG=()=>`Découvre FDKM : boissons livrées dans 17 pays. Utilise mon code ${REF.code} pour ta première commande : ${location.href.split(/[?#]/)[0]}?ref=${REF.code}`;
 
-function act(a,d){const go=()=>render();
- if(a==="tab"){S.tab=d.t;S.view=null;go()}
+function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode"].includes(a),y=scrollY,go=()=>{render();if(keep)scrollTo(0,y)};
+ if(a==="tab"){S.tab=d.t==="prod"?"home":d.t;S.view=null;go()}
  else if(a==="view"){S.view=d.v;go()}
  else if(a==="back"){S.view=null;go()}
  else if(a==="cart"){S.view="cart";go()}
