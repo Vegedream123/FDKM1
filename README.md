@@ -26,7 +26,8 @@ Le premier compte créé voit « Ouvrir l'espace admin » dans l'onglet Compte :
 Attention : dans ce prototype, tout est local au navigateur. En production, le rôle admin doit être vérifié côté serveur (BRANCHER ICI).
 
 ## Dépôt (solde FDKM)
-Bouton animé « Dépôt » dans Accueil et Compte → écran : montant, montants rapides, méthode par pays, PAYER, assistance, instructions, historique. Le solde sert uniquement à payer des commandes (option « Solde FDKM » dans le panier) : ni retrait, ni transfert. Paiement simulé : chercher `BRANCHER ICI` (action `dpay`).
+Bouton animé « Dépôt » dans Accueil et Compte. Le client choisit le montant, son pays (les 17 pays de la plateforme), son moyen de paiement (liste par pays dans `DEPM`), saisit son numéro Mobile Money et appuie sur PAYER. Le dépôt passe « En attente » : le solde n'est crédité que quand l'admin valide (Espace admin > Dépôts > Valider / Refuser). Le solde sert uniquement à payer des commandes (option « Solde FDKM » dans le panier) : ni retrait, ni transfert.
+Attention : dans ce prototype, tout est local au navigateur. En production, dépôts et validation doivent passer par un serveur (chercher `BRANCHER ICI`).
 
 ## Reste à faire
 - Vraies photos produits (champ images).
