@@ -25,6 +25,9 @@ Fichiers : `manifest.webmanifest`, `sw.js`, icônes. Une fois le site en ligne e
 Le premier compte créé voit « Ouvrir l'espace admin » dans l'onglet Compte : aperçu, commandes, produits (prix et stock), livraison par pays, codes promo, clients, journal d'activité.
 Attention : dans ce prototype, tout est local au navigateur. En production, le rôle admin doit être vérifié côté serveur (BRANCHER ICI).
 
+## Dépôt (solde FDKM)
+Bouton animé « Dépôt » dans Accueil et Compte → écran : montant, montants rapides, méthode par pays, PAYER, assistance, instructions, historique. Le solde sert uniquement à payer des commandes (option « Solde FDKM » dans le panier) : ni retrait, ni transfert. Paiement simulé : chercher `BRANCHER ICI` (action `dpay`).
+
 ## Reste à faire
 - Vraies photos produits (champ images).
 - Vraie base de données et vrai paiement.
