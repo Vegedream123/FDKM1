@@ -27,7 +27,7 @@ button,select,input{font:inherit;color:inherit}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .pc{background:var(--card);border:1px solid var(--ln);border-radius:12px;overflow:hidden;text-align:left;padding:0;cursor:pointer;transition:box-shadow .2s}
 .pc:hover{box-shadow:0 6px 18px rgba(15,23,42,.12)}
-.pc .im{background:var(--ph);aspect-ratio:1;display:grid;place-items:center}.pc .im svg{width:62%}
+.pc .im{background:var(--ph);aspect-ratio:1;display:grid;place-items:center}.pc .im svg{width:100%;display:block}.bimg svg{display:block;width:100%}
 .pc div.t{padding:10px 12px 12px}.pc b{display:block;font-size:14px;line-height:1.3}
 .pr{color:var(--acc);font-weight:700}.mut{color:var(--mut);font-size:14px}
 .ban{background:var(--pri);color:#fff;border-radius:12px;padding:20px;border-left:6px solid var(--acc)}
@@ -134,11 +134,24 @@ const sub=l=>l.reduce((a,x)=>a+PRODUCTS.find(p=>p.id===x.pid).f[x.fi].p*x.q,0);
 const lvl=()=>{const n=S.orders.filter(o=>o.step===3).length;return LEVELS.filter(l=>n>=l[1]).pop()};
 
 /* Illustration propre quand aucune photo n’est fournie. BRANCHER ICI : champ images[] du produit (face, profil). */
-function art(p){const c=p.c;const lab=`<rect x="40" y="58" width="40" height="28" rx="4" fill="#fff" opacity=".9"/><rect x="46" y="66" width="28" height="4" rx="2" fill="${c}"/><rect x="50" y="74" width="20" height="3" rx="1.5" fill="${c}" opacity=".5"/>`;
+function artOld(p){const c=p.c;const lab=`<rect x="40" y="58" width="40" height="28" rx="4" fill="#fff" opacity=".9"/><rect x="46" y="66" width="28" height="4" rx="2" fill="${c}"/><rect x="50" y="74" width="20" height="3" rx="1.5" fill="${c}" opacity=".5"/>`;
  let g=p.k==="bottle"?`<rect x="48" y="6" width="24" height="14" rx="4" fill="#0F172A"/><path d="M50 20h20l9 22v62a8 8 0 0 1-8 8H49a8 8 0 0 1-8-8V42z" fill="${c}"/>${lab}`:
  p.k==="can"?`<rect x="38" y="12" width="44" height="98" rx="9" fill="${c}"/><rect x="38" y="42" width="44" height="34" fill="#fff" opacity=".9"/><rect x="46" y="52" width="28" height="5" rx="2.5" fill="${c}"/><rect x="46" y="62" width="18" height="4" rx="2" fill="${c}" opacity=".5"/>`:
  `<rect x="14" y="104" width="92" height="8" rx="2" fill="#92400E"/>${[0,1].map(i=>`<rect x="${16+i*44}" y="58" width="42" height="44" rx="4" fill="${c}"/><rect x="${24+i*44}" y="72" width="26" height="14" rx="3" fill="#fff" opacity=".9"/>`).join("")}<rect x="38" y="12" width="44" height="44" rx="4" fill="${c}"/><rect x="46" y="26" width="28" height="14" rx="3" fill="#fff" opacity=".9"/>`;
  return `<svg viewBox="0 0 120 120" role="img" aria-label="Illustration : ${p.n}">${g}</svg>`}
+
+/* Illustrations produits (SVG intégrées, sans fichier externe). Un produit ajouté plus tard sans illustration utilise artOld. */
+const bt=(x,s,c,t)=>`<g transform="translate(${x} 8) scale(${s})"><rect x="-9" y="0" width="18" height="10" rx="3" fill="#1E293B"/><path d="M-8 10h16l8 20v68a7 7 0 0 1-7 7h-18a7 7 0 0 1-7-7V30z" fill="${c}"/><path d="M-5 16l-7 16v62" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/><rect x="-16" y="50" width="32" height="30" fill="#fff"/><path d="M-16 61q4-5 8 0t8 0 8 0 8 0v6h-32z" fill="${c}"/><text x="0" y="76" font-size="7" font-weight="800" text-anchor="middle" fill="#0F172A" font-family="Inter,sans-serif">${t}</text></g>`,
+cn=(x,s,c,t,w,ink)=>`<g transform="translate(${x} 10) scale(${s})"><rect x="${-w/2}" y="0" width="${w}" height="96" rx="8" fill="${c}"/><rect x="${-w/2+4}" y="6" width="5" height="84" rx="2.5" fill="#fff" opacity=".35"/><rect x="${w/2-8}" y="6" width="8" height="84" rx="4" fill="#000" opacity=".16"/><rect x="${-w/2+3}" y="-3" width="${w-6}" height="7" rx="3.5" fill="#CBD5E1"/><rect x="${-w/2}" y="40" width="${w}" height="28" fill="#fff" opacity=".93"/><text x="0" y="58" font-size="${w>36?8:6.5}" font-weight="800" text-anchor="middle" fill="${ink||c}" font-family="Inter,sans-serif">${t}</text></g>`,
+pk=(x,y,c)=>`<rect x="${x}" y="${y}" width="30" height="34" rx="3" fill="${c}"/><rect x="${x+3}" y="${y+9}" width="24" height="16" rx="2" fill="#fff"/><path d="M${x+15} ${y+11}q5 6 0 11q-5-5 0-11z" fill="${c}"/><rect x="${x+2}" y="${y+2}" width="26" height="4" rx="2" fill="#fff" opacity=".35"/>`;
+function art(p){const c=p.c,i=p.id,sh=`<ellipse cx="60" cy="112" rx="42" ry="5" fill="#0F172A" opacity=".16"/>`;let g;
+ if(i==="p1")g=bt(34,.8,c,"EAU")+bt(86,.8,c,"EAU")+bt(60,.95,c,"EAU");
+ else if(i==="p2")g=bt(44,1,c,"ANANAS")+`<ellipse cx="88" cy="84" rx="16" ry="21" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/><path d="M77 74l22 20M77 86l22 20M99 74L77 94M99 86L77 106M88 64v40" stroke="#B45309" stroke-width="1" opacity=".5"/><path d="M88 63c-9-12-14-12-16-18 7 1 12 5 16 12 4-7 9-11 16-12-2 6-7 6-16 18z" fill="#16A34A"/>`;
+ else if(i==="p3")g=cn(44,.95,c,"ORANGE",40)+`<circle cx="88" cy="88" r="19" fill="#EA580C"/><circle cx="88" cy="88" r="16" fill="#FDBA74"/><path d="M88 72v32M72 88h32M76.7 76.7l22.6 22.6M99.3 76.7L76.7 99.3" stroke="#fff" stroke-width="1.6"/><circle cx="88" cy="88" r="3" fill="#fff"/>`;
+ else if(i==="p4")g=cn(60,1,"#0F172A","",30)+`<path d="M64 36l-12 22h8l-4 18 14-24h-8z" fill="#FACC15"/><text x="60" y="60" font-size="5.5" font-weight="800" text-anchor="middle" fill="#0F172A" font-family="Inter,sans-serif" transform="translate(0 28)">ÉNERGIE</text>`;
+ else if(i==="p5")g=`<rect x="10" y="102" width="100" height="10" rx="2" fill="#92400E"/><rect x="10" y="106" width="100" height="2" fill="#78350F"/>`+[0,1,2].map(k=>pk(12+k*32,68,c)).join("")+[0,1,2].map(k=>pk(12+k*32,34,c)).join("")+`<rect x="12" y="34" width="94" height="68" fill="#fff" opacity=".12"/>`;
+ else return artOld(p);
+ return `<svg viewBox="0 0 120 120" role="img" aria-label="Illustration : ${p.n}"><defs><radialGradient id="b${i}" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c}" stop-opacity=".25"/></radialGradient></defs><rect width="120" height="120" fill="url(#b${i})"/>${sh}${g}</svg>`}
 
 /* ============ ÉCRANS ============ */
 const card=p=>`<button class="pc" data-a="open" data-id="${p.id}"><div class="im">${art(p)}</div><div class="t"><b>${p.n}</b><span class="mut">${p.f[0].l}</span><br><span class="pr">${fmt(p.f[0].p)}</span></div></button>`;
@@ -275,7 +288,7 @@ admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div 
  pm:`<div class="card"><b>Créer un code promo</b><p class="mut" style="margin:4px 0 8px">Réduction sur un achat uniquement, jamais d’argent versé.</p><input id="nc" class="in" placeholder="Code (ex. NOEL10)"><input id="np" class="in" type="number" placeholder="Réduction en % (1 à 30)">${S.err.pm?`<p class="err">${S.err.pm}</p>`:""}<button class="btn p w" data-a="addpromo">Créer le code</button></div>${Object.keys(PROMOS).map(k=>`<div class="card row"><b>${esc(k)}</b><span>${PROMOS[k].pct} %</span></div>`).join("")}`,
  cl:U.length?U.map(u=>`<div class="card"><b>${esc(u.name)}</b>${u.admin?" · admin":""}<div class="mut">${esc(u.phone)}${u.ref?" · parrain "+esc(u.ref):""}</div></div>`).join(""):`<div class="card mut">Aucun compte créé.</div>`};
  return `<div class="adm-bar">${T.map(t=>`<button class="adm-t ${S.adm===t[0]?"on":""}" data-a="adm" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}</div><div class="adm-h"><div><button class="adm-back" data-a="back">← Quitter</button><h2>${(T.find(t=>t[0]===S.adm)||T[0])[2].replace(/ \(\d+\)/,"")}</h2></div><div class="adm-u">${esc(S.user.name)}<i>${esc(S.user.name.trim().charAt(0).toUpperCase())}</i></div></div><div class="adm">${P[S.adm]}</div>`},
-home:()=>`${wal()}<div class="ban"><h1>Tes boissons en gros, livrées dans 17 pays</h1><p>Invite un ami : quand sa première commande est livrée, tu reçois une remise sur ta prochaine commande. Aucun argent versé.</p><button class="btn p" data-a="tab" data-t="ref">Voir le parrainage</button></div>
+home:()=>`${wal()}<div class="ban"><h1>Tes boissons en gros, disponibles dans 17 pays</h1><p>Invite un ami : quand sa première commande est livrée, tu reçois une remise sur ta prochaine commande. Aucun argent versé.</p><button class="btn p" data-a="tab" data-t="ref">Voir le parrainage</button></div>
  <div class="qa"><button data-a="tab" data-t="ref">${ic("gift")}Parrainage</button><button data-a="view" data-v="lvl">${ic("star")}Avantages</button><button data-a="view" data-v="help">${ic("chat")}Aide</button></div>
  <h2 style="margin-top:20px">Nos produits</h2>${shop()}`,
 
