@@ -108,6 +108,15 @@ nav button.on{color:var(--acc);font-weight:600}
 .hero .wal{background:none;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;padding:14px 0 0;margin:14px 0 0;flex-wrap:wrap}
 .hero .wb{flex:1 1 100%;gap:10px}.hero .wb .btn{flex:1;padding:0 12px}
 .qa{margin-top:0}
+.ahead{display:flex;align-items:center;gap:14px}.av{flex:none;width:58px;height:58px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font:800 24px 'Plus Jakarta Sans',Inter,sans-serif;border:3px solid var(--acc)}
+.bcard{background:linear-gradient(135deg,#1E2A4A,var(--pri));color:#fff;border-radius:18px;display:grid;grid-template-columns:1fr 1px 1fr;align-items:center;padding:20px 8px;text-align:center;margin:16px 0 4px;box-shadow:0 6px 16px rgba(15,23,42,.18)}
+.bcard small{display:block;opacity:.8;font-size:14px}.bcard b{display:block;font:800 21px 'Plus Jakarta Sans',Inter,sans-serif;margin-top:6px}.bcard i{width:1px;height:46px;background:rgba(255,255,255,.25)}
+.sec{display:flex;align-items:center;gap:10px;font:700 18px 'Plus Jakarta Sans',Inter,sans-serif;margin:24px 0 14px}.sec::before{content:"";width:4px;height:22px;border-radius:2px;background:var(--acc)}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tl{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--tx);font:600 12.5px/1.25 Inter,sans-serif;text-align:center;cursor:pointer;padding:0}
+.tl span{width:100%;max-width:74px;aspect-ratio:1;background:var(--card);border:1px solid var(--ln);border-radius:20px;display:grid;place-items:center;color:var(--acc);box-shadow:0 2px 8px rgba(15,23,42,.08)}
+.tl svg.i{width:28px;height:28px}
+.lo{width:100%;min-height:54px;border-radius:16px;background:var(--card);border:1px solid var(--ln);color:#B45309;font:700 16px Inter,sans-serif;cursor:pointer;margin-top:22px}
 </style></head><body>
 <header><div class="logo">FDKM<small>Boissons, livrées chez vous</small></div>
 <div id="note" hidden></div></header>
@@ -329,14 +338,20 @@ ref:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),n=F.filter(x=>S.orders.some(o
 <div class="card"><b>Comment ça marche</b><ul class="mut" style="padding-left:18px;margin:8px 0 0"><li>Ton filleul s’inscrit avec ton lien ou ton code.</li><li>Quand sa première commande est livrée, tu reçois un bon d’achat égal à ${REF.pct} % de la somme qu’il a dépensée.</li><li>Le bon se déduit automatiquement de ta prochaine commande. Les bons s’additionnent, sans limite.</li></ul><p class="mut" style="margin:10px 0 0">Un seul niveau.</p></div>
 <button class="btn w" data-a="tab" data-t="fil">Voir mes filleuls</button>`},
 share:()=>`<h2 style="margin-top:0">Partager</h2><div class="card"><p style="margin-top:0">Fais découvrir FDKM à tes proches et à tes clients.</p><button class="btn p w" data-a="wa" style="margin-bottom:8px">${ic("chat")} Envoyer sur WhatsApp</button><button class="btn w" data-a="copy">Copier le message</button></div>`,
-acc:()=>{const l=lvl(),n=S.orders.filter(o=>o.step===3).length;return `<h2 style="margin-top:0">Compte</h2>${wal()}
- <div class="card"><b>Niveau ${l[0]}</b><p class="mut" style="margin:4px 0 0">${n} commande(s) livrée(s). ${l[2]}</p><button class="btn" style="margin-top:10px" data-a="view" data-v="lvl">Voir les niveaux</button></div>
- ${acct()}
- <h2>Mes commandes</h2>${S.orders.length?S.orders.map((o,i)=>`<div class="card"><div class="row"><b>Commande ${o.id}</b><span>${fmt(o.tot)}</span></div><div class="mut">${o.country} · ${o.pay}</div><div class="steps">${STEPS.map((s,j)=>`<i class="${j<=o.step?"on":""}"></i>`).join("")}</div><b>${STEPS[o.step]}</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${o.step<3?`<button class="btn" data-a="adv" data-i="${i}">Simuler l’étape suivante</button>`:o.ex?`<span class="mut">Demande d’échange envoyée</span>`:`<button class="btn" data-a="exch" data-i="${i}">Demander un échange</button>`}</div></div>`).join(""):`<div class="card mut">Aucune commande pour l’instant.</div>`}
- <button class="btn w" data-a="view" data-v="help" style="margin-bottom:8px">Aide et support</button><button class="btn w" data-a="theme">Changer le thème clair / sombre</button>`},
+acc:()=>{if(!S.user)return `<h2 style="margin-top:0">Compte</h2>${acct()}`;const l=lvl(),n=S.orders.filter(o=>o.step===3).length,u=S.user,tl=(at,l2,i)=>`<button class="tl" ${at}><span>${i}</span>${l2}</button>`;
+ return `<div class="ahead"><div class="av">${esc(u.name.trim().charAt(0).toUpperCase())}</div><div style="min-width:0"><b style="font-size:18px">${esc(u.name)}</b><div class="mut">${esc(u.phone)} · Niveau ${l[0]}${u.admin?" · Admin":""}</div></div></div>
+ <div class="bcard"><div><small>Solde FDKM</small><b>${fmt(bal())}</b></div><i></i><div><small>Bon d’achat</small><b>${fmt(credit())}</b></div></div>
+ <div class="sec">Outils essentiels</div>
+ <div class="tg">${tl('data-a="view" data-v="racc"',"Compte de retrait",ic("wallet"))}${tl('data-a="tab" data-t="fil"',"Mes filleuls",ic("users"))}${tl('data-a="view" data-v="help"',"Assistance",ic("chat"))}${tl('data-a="theme"',"Thème clair / sombre",'<b style="font-size:26px">🌓</b>')}</div>
+ <div class="sec">Mes services</div>
+ <div class="tg">${tl('data-a="view" data-v="dep"',"Dépôt",ic("plus"))}${tl('data-a="view" data-v="ret"',"Retrait",ic("send"))}${tl('data-a="view" data-v="dh"',"Historique des dépôts",ic("hist"))}${tl('data-a="view" data-v="rh"',"Historique des retraits",ic("hist"))}</div>
+ ${u.admin?`<button class="btn p w" data-a="view" data-v="admin" style="margin-top:22px">Ouvrir l’espace admin</button>`:""}
+ <div class="card" style="margin-top:22px"><div class="row"><b>Niveau ${l[0]}</b><span class="mut">${n} commande(s) livrée(s)</span></div><p class="mut" style="margin:4px 0 10px">${l[2]}</p><button class="btn" data-a="view" data-v="lvl">Voir les niveaux</button></div>
+ <div class="sec">Mes commandes</div>${S.orders.length?S.orders.map((o,i)=>`<div class="card"><div class="row"><b>Commande ${o.id}</b><span>${fmt(o.tot)}</span></div><div class="mut">${o.country} · ${o.pay}</div><div class="steps">${STEPS.map((s,j)=>`<i class="${j<=o.step?"on":""}"></i>`).join("")}</div><b>${STEPS[o.step]}</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${o.step<3?`<button class="btn" data-a="adv" data-i="${i}">Simuler l’étape suivante</button>`:o.ex?`<span class="mut">Demande d’échange envoyée</span>`:`<button class="btn" data-a="exch" data-i="${i}">Demander un échange</button>`}</div></div>`).join(""):`<div class="card mut">Aucune commande pour l’instant.</div>`}
+ <button class="lo" data-a="out">Se déconnecter</button>`},
 lvl:()=>`${back()}<h2>Niveaux</h2>${LEVELS.map(l=>`<div class="card"><b>${l[0]}</b> <span class="mut">· dès ${l[1]} commandes livrées</span><p class="mut" style="margin:4px 0 0">${l[2]}</p></div>`).join("")}`,
 help:()=>`${back()}<h2>Aide et support</h2><div class="card"><b>WhatsApp FDKM</b><p class="mut" style="margin:4px 0 10px">${STORE.hours}. Numéro : ${STORE.wa.slice(3)} (+${STORE.wa.slice(0,3)}).</p><a class="btn p w" href="https://wa.me/${STORE.wa}" target="_blank" rel="noopener">${ic("chat")} Écrire sur WhatsApp</a></div>
- ${[["Comment est calculée la livraison ?","Un tarif unique par pays, affiché dans le panier avant de payer."],["Puis-je échanger un produit ?","Oui, sous 7 jours si le produit est neuf et non ouvert."],["Comment payer ?","Par MTN MoMo, Orange Money ou avec ton solde FDKM (bouton Dépôt dans Accueil ou Compte). Paiement à la livraison possible en ville."]].map(q=>`<div class="card"><b>${q[0]}</b><p class="mut" style="margin:4px 0 0">${q[1]}</p></div>`).join("")}
+ ${[["Comment est calculée la livraison ?","Un tarif unique par pays, affiché dans le panier avant de payer."],["Puis-je échanger un produit ?","Oui, sous 7 jours si le produit est neuf et non ouvert."],["Comment payer ?","Avec ton solde FDKM : fais d’abord un dépôt (bouton Dépôt dans Accueil ou Compte), puis paie ta commande."]].map(q=>`<div class="card"><b>${q[0]}</b><p class="mut" style="margin:4px 0 0">${q[1]}</p></div>`).join("")}
  <div class="card"><b>Sécurité</b><p class="mut" style="margin:4px 0 0">FDKM ne te demande jamais ton mot de passe ni ton code secret Mobile Money.</p></div>`};
 
 /* ============ RENDU ============ */
