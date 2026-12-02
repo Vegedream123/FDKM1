@@ -28,7 +28,7 @@ button,select,input{font:inherit;color:inherit}
 .pc{background:var(--card);border:1px solid var(--ln);border-radius:12px;overflow:hidden;text-align:left;padding:0;cursor:pointer;transition:box-shadow .2s}
 .pc:hover{box-shadow:0 6px 18px rgba(15,23,42,.12)}
 .pc .im{background:var(--ph);aspect-ratio:1;display:grid;place-items:center}.pc .im svg{width:100%;display:block}.bimg svg{display:block;width:100%}
-.pc div.t{padding:10px 12px 12px}.pc b{display:block;font-size:14px;line-height:1.3}
+.pc{display:flex;flex-direction:column}.pc>div:first-child{flex:1;display:flex;flex-direction:column}.pc div.t{flex:1;display:flex;flex-direction:column;padding:14px 14px 10px}.pc .pn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;font:700 15px/1.35 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:-.005em;color:var(--tx)}.pc .pv{display:block;margin-top:6px;font:500 13px/1.35 Inter,system-ui,sans-serif;color:var(--mut)}.pc .pp{display:block;margin-top:auto;padding-top:10px;font:800 18px/1.2 "Plus Jakarta Sans",Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}.pc .btn{font:600 14px Inter,system-ui,sans-serif;letter-spacing:.01em}
 .pr{color:var(--acc);font-weight:700}.mut{color:var(--mut);font-size:14px}
 .ban{background:var(--pri);color:#fff;border-radius:12px;padding:20px;border-left:6px solid var(--acc)}
 .ban h1{font-size:22px;line-height:1.25}.ban p{margin:8px 0 14px;opacity:.85}
@@ -182,7 +182,7 @@ function art(p){const ci=IMG[p.id]||p.img;if(ci)return `<img class="pimg" src="$
  return `<svg viewBox="0 0 120 120" role="img" aria-label="Illustration : ${p.n}"><defs><radialGradient id="b${i}" cx=".5" cy=".35" r=".85"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="${c}" stop-opacity=".25"/></radialGradient></defs><rect width="120" height="120" fill="url(#b${i})"/>${sh}${g}</svg>`}
 
 /* ============ ÉCRANS ============ */
-const card=p=>`<div class="pc"><div data-a="open" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><div class="im">${art(p)}</div><div class="t"><b>${p.n}</b><span class="mut">${p.f[0].l}</span><br><span class="pr">${fmt(p.f[0].p)}</span></div></div><div style="padding:0 12px 12px"><button class="btn p w" data-a="buy" data-id="${p.id}" ${p.f[0].s<1?"disabled":""}>${p.f[0].s<1?"Épuisé":"Acheter"}</button></div></div>`;
+const card=p=>`<div class="pc"><div data-a="open" data-id="${p.id}" role="button" tabindex="0" style="cursor:pointer"><div class="im">${art(p)}</div><div class="t"><b class="pn">${p.n}</b><span class="pv">${p.f[0].l}</span><span class="pp">${fmt(p.f[0].p)}</span></div></div><div style="padding:0 14px 14px"><button class="btn p w" data-a="buy" data-id="${p.id}" ${p.f[0].s<1?"disabled":""}>${p.f[0].s<1?"Épuisé":"Acheter"}</button></div></div>`;
 const back=(a="back")=>`<button class="btn" data-a="${a}">${ic("back")} Retour</button>`;
 const list=()=>{const m=[[0,1e12],[0,9999],[10000,50000],[50001,1e12]][S.pr];const q=S.s.toLowerCase();
  const r=PRODUCTS.filter(p=>(S.cat==="Tous"||p.cat===S.cat)&&(p.n+p.d).toLowerCase().includes(q)&&p.f[0].p>=m[0]&&p.f[0].p<=m[1]);
