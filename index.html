@@ -38,6 +38,7 @@ button,select,input{font:inherit;color:inherit}
 .chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ln);background:var(--card);cursor:pointer}
 .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
 .in{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 12px;background:var(--card);margin:4px 0 10px}
+.pfx{display:flex;gap:8px;align-items:stretch}.pfx b{flex:none;display:grid;place-items:center;min-width:72px;min-height:44px;margin:4px 0 10px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--ph);font:700 15px "Plus Jakarta Sans",Inter,sans-serif;color:var(--tx)}.pfx .in{flex:1;min-width:0}
 .err{color:#DC2626;font-size:13px;margin:-6px 0 8px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
 .tot{font:700 18px "Plus Jakarta Sans";border-top:1px solid var(--ln);margin-top:6px;padding-top:10px}
@@ -140,6 +141,9 @@ const PRODUCTS=[
 ];
 /* Tarif de livraison unique par pays (montants d’exemple, modifiables). BRANCHER ICI : table delivery_rates. */
 const COUNTRIES=[["Cameroun",0],["Gabon",0],["Congo Brazzaville",0],["Congo RDC",0],["Tchad",0],["Centrafrique",0],["Nigeria",0],["Bénin",0],["Togo",0],["Côte d’Ivoire",0],["Sénégal",0],["Mali",0],["Burkina Faso",0],["Niger",0],["Guinée Conakry",0],["Guinée Bissau",0],["Ghana",0],["Kenya",0]].filter(c=>c[0]!=="Nigeria");
+/* Longueur du numéro national (sans indicatif ni 0 initial) par pays : [min,max]. À ajuster si un opérateur change son plan de numérotation. */
+const PHL={"Cameroun":[9,9],"Gabon":[7,8],"Congo Brazzaville":[9,9],"Congo RDC":[9,9],"Tchad":[8,8],"Centrafrique":[8,8],"Bénin":[8,10],"Togo":[8,8],"Côte d’Ivoire":[10,10],"Sénégal":[9,9],"Mali":[8,8],"Burkina Faso":[8,8],"Niger":[8,8],"Guinée Conakry":[9,9],"Guinée Bissau":[7,9],"Ghana":[9,9],"Kenya":[9,9]};
+const pdial=()=>(DEPM[S.country]||["+237"])[0],plen=()=>PHL[S.country]||[8,10],pnat=t=>{let d=String(t||"").replace(/\D/g,"");const c=pdial().slice(1),m=plen()[1];if(d.startsWith(c)&&d.length>m)d=d.slice(c.length);if(d.startsWith("0")&&d.length>m)d=d.slice(1);return d},plabel=()=>{const[a,b]=plen();return a===b?a+" chiffres":"entre "+a+" et "+b+" chiffres"};
 const PROMOS={BIENVENUE10:{pct:10,txt:"Bienvenue, 10 % sur ta commande"},SOLDES5:{pct:5,txt:"Soldes de saison, 5 %"}};
 const LEVELS=[["Classique",0,"Accès au catalogue complet et au suivi de commande."],["Argent",3,"Accès anticipé aux nouveaux produits."],["Or",8,"Livraison offerte et ventes privées."]];
 const STEPS=["Commande reçue","En préparation","En route","Livrée"];
@@ -333,7 +337,7 @@ cart:()=>{if(!S.cart.length)return `${back()}<h2>Ma commande</h2><div class="car
  <div class="card"><label for="co"><b>Pays de livraison</b></label><select id="co" class="in" data-f="country">${COUNTRIES.map(c=>`<option ${c[0]===S.country?"selected":""}>${c[0]}</option>`).join("")}</select></div>
  <div class="card"><b>Tes informations</b><div style="height:8px"></div>
  <input class="in" data-f="n" placeholder="Nom complet" value="${S.f.n}" autocomplete="name">${e.n?`<p class="err">${e.n}</p>`:""}
- <input class="in" data-f="t" placeholder="Téléphone (9 chiffres)" inputmode="numeric" value="${S.f.t}" autocomplete="tel">${e.t?`<p class="err">${e.t}</p>`:""}
+ <div class="pfx"><b>${pdial()}</b><input class="in" data-f="t" placeholder="Téléphone (${plabel()})" inputmode="numeric" maxlength="${plen()[1]+6}" value="${S.f.t}" autocomplete="tel-national"></div>${e.t?`<p class="err">${e.t}</p>`:""}
  <input class="in" data-f="v" placeholder="Ville" value="${S.f.v}">${e.v?`<p class="err">${e.v}</p>`:""}</div>
  <div class="card"><b>Récapitulatif</b><div style="height:6px"></div>${S.cart.map(x=>`<div class="row"><span>${PRODUCTS.find(y=>y.id===x.pid).n} × ${x.q}</span><span>${fmt(PRODUCTS.find(y=>y.id===x.pid).f[x.fi].p*x.q)}</span></div>`).join("")}${rem||vc?`<div class="row"><span>Sous-total</span><span>${fmt(st)}</span></div>`:""}${rem?`<div class="row"><span>Remise ${pm.pct} %</span><span>− ${fmt(rem)}</span></div>`:""}${vc?`<div class="row"><span>Bon d’achat parrainage</span><span>− ${fmt(vc)}</span></div>`:""}${fee?`<div class="row"><span>Livraison ${S.country}</span><span>${fmt(fee)}</span></div>`:""}<div class="row tot"><span>Total</span><span>${fmt(tot)}</span></div></div>
  ${S.user&&bal()<tot?`<p class="err">Solde insuffisant (${fmt(bal())}). <button class="btn" data-a="view" data-v="dep" style="margin-left:6px">Faire un dépôt</button></p>`:""}<button class="btn p w" data-a="order" ${S.busy||(S.user&&bal()<tot)?"disabled":""}>${S.busy?"Paiement en cours…":"Payer "+fmt(tot)}</button>`},
@@ -413,11 +417,11 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode","dp","dc",
  else if(a==="paoff"){if(!S.user||!S.user.admin)return;const x=PAYACC.find(y=>y.id===d.id);if(x){x.on=x.on===false;spa()}go()}
  else if(a==="padel"){if(!S.user||!S.user.admin)return;PAYACC=PAYACC.filter(y=>y.id!==d.id);spa();go()}
  else if(a==="promo"){const c=$("#pc").value.trim().toUpperCase();if(PROMOS[c]){S.promo=c;S.err.promo=""}else S.err.promo="Ce code n’existe pas ou a expiré.";go()}
- else if(a==="order"){S.pay="wallet";const e={};if(S.f.n.trim().length<3)e.n="Entre ton nom complet.";if(!/^\d{9}$/.test(S.f.t.replace(/\s/g,"")))e.t="Le numéro doit contenir 9 chiffres.";if(S.f.v.trim().length<3)e.v="Indique la ville et l’adresse.";S.err=e;if(Object.keys(e).length)return go();
+ else if(a==="order"){S.pay="wallet";const e={};if(S.f.n.trim().length<3)e.n="Entre ton nom complet.";{const n=pnat(S.f.t).length,[a,b]=plen();if(n<a||n>b)e.t="Le numéro "+S.country+" doit contenir "+plabel()+" (sans "+pdial()+").";}if(S.f.v.trim().length<3)e.v="Indique la ville et l’adresse.";S.err=e;if(Object.keys(e).length)return go();
   if(S.pay==="wallet"){const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0;if(!S.user||bal()<st-rem-vc+fee)return toast("Solde insuffisant : fais d’abord un dépôt.")}
   S.busy=true;go();/* BRANCHER ICI : appel au prestataire de paiement agréé (MTN MoMo / Orange Money), puis création de la commande côté serveur. */
   setTimeout(()=>{const st=sub(S.cart),pm=PROMOS[S.promo],rem=pm?Math.round(st*pm.pct/100):0,fee=lvl()[0]==="Or"?0:COUNTRIES.find(c=>c[0]===S.country)[1],vc=S.user?Math.min(credit(),st-rem):0;if(vc){S.user.used=(S.user.used||0)+vc;sv()}if(S.pay==="wallet"&&S.user){S.user.bal=(S.user.bal||0)-(st-rem-vc+fee);sv()}
-   S.orders.unshift({id:"FD"+String(Date.now()).slice(-5),tot:st-rem-vc+fee,sub:st,country:S.country,pay:{momo:"MTN MoMo",om:"Orange Money",wallet:"Solde FDKM",liv:"À la livraison"}[S.pay],step:0,u:S.user&&S.user.phone,cl:S.f.n,ph:S.f.t,v:S.f.v,ln:S.cart.map(x=>PRODUCTS.find(p=>p.id===x.pid).n+" × "+x.q).join(", ")});S.cart.forEach(x=>{PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s-=x.q});log("Nouvelle commande "+S.orders[0].id+" : "+fmt(S.orders[0].tot));
+   S.orders.unshift({id:"FD"+String(Date.now()).slice(-5),tot:st-rem-vc+fee,sub:st,country:S.country,pay:{momo:"MTN MoMo",om:"Orange Money",wallet:"Solde FDKM",liv:"À la livraison"}[S.pay],step:0,u:S.user&&S.user.phone,cl:S.f.n,ph:pdial()+pnat(S.f.t),v:S.f.v,ln:S.cart.map(x=>PRODUCTS.find(p=>p.id===x.pid).n+" × "+x.q).join(", ")});S.cart.forEach(x=>{PRODUCTS.find(p=>p.id===x.pid).f[x.fi].s-=x.q});log("Nouvelle commande "+S.orders[0].id+" : "+fmt(S.orders[0].tot));
    S.cart=[];S.promo=null;S.busy=false;S.view=null;S.tab="acc";go();toast("Commande enregistrée")},1200)}
  else if(a==="adv"){const o=S.orders[+d.i];if(o.step<3){o.step++;log("Commande "+o.id+" : "+STEPS[o.step])}go()}
  else if(a==="adm"){S.adm=d.v;S.err={};go()}
