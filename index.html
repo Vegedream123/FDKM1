@@ -132,6 +132,7 @@ nav button.on{color:var(--acc);font-weight:600}
 <main id="app"></main>
 <nav aria-label="Navigation principale" id="nav"></nav>
 <div id="toast" class="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ============ DONNÉES (séparées de l’affichage) ============
    BRANCHER ICI : remplacer par la vraie base de données (ex. table products, stock par format). */
@@ -143,8 +144,8 @@ const PRODUCTS=[
  {id:"p4",vip:4,cat:"Énergisantes",n:"Boisson énergisante 25 cl",k:"can",c:"#0F172A",d:"Canette fine 25 cl. Déconseillée aux enfants et aux femmes enceintes.",dlc:"08/2027",f:[{l:"Carton de 48 canettes",p:30000,s:40,g:3000,j:12}]},
  {id:"p5",vip:5,cat:"Eaux",n:"Eau minérale 50 cl, format pro",k:"pal",c:"#0EA5E9",d:"Palette pour commerces, restaurants et événements.",dlc:"12/2027",f:[{l:"Palette de 60 packs",p:100000,s:6,g:10000,j:12},{l:"Carton de 12 packs",p:22000,s:30}]}
 ];
-const spf=()=>{try{localStorage.setItem("fdkm_pf",JSON.stringify(PRODUCTS.map(p=>p.f.map(f=>[f.p,f.s,f.g||0,f.j||0]))))}catch(e){}};
-try{const q=JSON.parse(localStorage.getItem("fdkm_pf")||"[]");PRODUCTS.forEach((p,i)=>p.f.forEach((f,k)=>{const o=(q[i]||[])[k];if(o){f.p=o[0];f.s=o[1];f.g=o[2];f.j=o[3]}}))}catch(e){}
+const spf=()=>{};
+
 const gj=f=>f.g>0?"+"+sp(f.g)+" XAF/jour"+(f.j>0?" · "+f.j+" jours":""):"";
 /* Tarif de livraison unique par pays (montants d’exemple, modifiables). BRANCHER ICI : table delivery_rates. */
 const COUNTRIES=[["Cameroun",0],["Gabon",0],["Congo Brazzaville",0],["Congo RDC",0],["Tchad",0],["Centrafrique",0],["Nigeria",0],["Bénin",0],["Togo",0],["Côte d’Ivoire",0],["Sénégal",0],["Mali",0],["Burkina Faso",0],["Niger",0],["Guinée Conakry",0],["Guinée Bissau",0],["Ghana",0],["Kenya",0]].filter(c=>c[0]!=="Nigeria");
@@ -158,7 +159,7 @@ const REF={code:"FDKM-7K2P",pct:18}; /* BRANCHER ICI : code généré par compte
 
 /* ============ ÉTAT ============ */
 const S={gate:true,gt:"up",user:null,adm:"ov",log:[],tab:"home",view:null,pid:null,fi:0,q:1,s:"",cat:"Tous",pr:0,cart:[],promo:null,country:"Cameroun",mode:"agence",pay:"momo",f:{n:"",t:"",v:""},err:{},orders:[],busy:false};
-let U=[];try{U=JSON.parse(localStorage.getItem("fdkm_u")||"[]")}catch(e){}
+let U=[],ADMO=[],REFS=[],VOUCHER=0;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),log=m=>S.log.unshift({t:new Date().toLocaleString("fr-FR"),m});
 const $=s=>document.querySelector(s),fmt=n=>n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ")+" XAF";
 const ICO={chart:"M3 3v18h18M7 15l4-4 3 3 5-6",home:"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",box:"M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",gift:"M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7c-2 0-4-1-4-3s3-2 4 3zM12 7c2 0 4-1 4-3s-3-2-4 3z",share:"M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4",user:"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",search:"M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",back:"M15 18l-6-6 6-6",chat:"M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.5A9 9 0 1 1 21 12z",users:"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",send:"M22 2L11 13M22 2l-7 20-4-9-9-4z",star:"M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.3 5.7 21l1.5-7L2 9.3l7-.8z",wallet:"M20 7H5a2 2 0 0 1 0-4h13v4zM3 5v14a2 2 0 0 0 2 2h15V7M16 14h.01",plus:"M12 5v14M5 12h14",hist:"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",phone:"M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",help:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"};
@@ -174,7 +175,7 @@ function artOld(p){const c=p.c;const lab=`<rect x="40" y="58" width="40" height=
  return `<svg viewBox="0 0 120 120" role="img" aria-label="Illustration : ${p.n}">${g}</svg>`}
 
 /* Illustrations produits (SVG intégrées, sans fichier externe). Un produit ajouté plus tard sans illustration utilise artOld. */
-let CFG={};try{CFG=JSON.parse(localStorage.getItem("fdkm_cfg")||"{}")}catch(e){}
+let CFG={};
 if(+CFG.pct>0)REF.pct=+CFG.pct;
 const myOrd=()=>{if(!S.orders.length)return"";const L=S.orders.slice(0,3);return `<div class="sec" style="margin-top:22px">Mes commandes</div>${L.map(o=>`<div class="card"><div class="row"><b>Commande ${esc(o.id)}</b><b class="pr">${fmt(o.tot)}</b></div><div class="mut" style="margin:4px 0 2px">${esc(o.ln||"")}</div><div class="mut" style="font-size:13px">${esc(o.country)} · ${esc(o.pay)}</div><div class="steps">${STEPS.map((x,j)=>`<i class="${j<=o.step?"on":""}"></i>`).join("")}</div><b>${STEPS[o.step]}</b></div>`).join("")}${S.orders.length>3?`<button class="btn w" data-a="tab" data-t="acc">Voir toutes mes commandes (${S.orders.length})</button>`:""}`};
 const DAYS=[["Lundi",1],["Mardi",2],["Mercredi",3],["Jeudi",4],["Vendredi",5],["Samedi",6],["Dimanche",0]];
@@ -184,7 +185,7 @@ const lk=k=>CFG[k]||STORE[k]||"",nlk=v=>{v=(v||"").trim();if(!v)return"";if(/^ht
 const grp=()=>{const w=lk("gw"),t=lk("gt");return w||t?`<div class="grp"><b>Rejoins la communauté FDKM</b><div class="gb">${w?`<a class="btn gw" href="${esc(w)}" target="_blank" rel="noopener">${ic("chat")} Groupe WhatsApp</a>`:""}${t?`<a class="btn gt" href="${esc(t)}" target="_blank" rel="noopener">${ic("send")} Groupe Telegram</a>`:""}</div></div>`:""};
 function fab(){let f=document.getElementById("fab");if(!f){f=document.createElement("div");f.id="fab";document.body.appendChild(f)}const u=lk("sup");f.hidden=S.gate||!S.user;f.innerHTML=u?`<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="Assistance">${ic("chat")}<span>Assistance</span></a>`:`<button data-a="view" data-v="help" aria-label="Assistance">${ic("chat")}<span>Assistance</span></button>`}
 const LOGO=`<svg viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Logo FDKM"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lgg)"/><path d="M32 8c6 8 10 13 10 18a10 10 0 0 1-20 0c0-5 4-10 10-18z" fill="#fff"/><path d="M27 27a5 5 0 0 0 5 5" stroke="#10B981" stroke-width="2" fill="none" stroke-linecap="round"/><text x="32" y="55" font-size="15" font-weight="800" text-anchor="middle" fill="#fff" font-family="Plus Jakarta Sans,Inter,sans-serif">FDKM</text></svg>`;
-let IMG={};try{IMG=JSON.parse(localStorage.getItem("fdkm_img")||"{}")}catch(e){}
+let IMG={};
 const bt=(x,s,c,t)=>`<g transform="translate(${x} 8) scale(${s})"><rect x="-9" y="0" width="18" height="10" rx="3" fill="#1E293B"/><path d="M-8 10h16l8 20v68a7 7 0 0 1-7 7h-18a7 7 0 0 1-7-7V30z" fill="${c}"/><path d="M-5 16l-7 16v62" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/><rect x="-16" y="50" width="32" height="30" fill="#fff"/><path d="M-16 61q4-5 8 0t8 0 8 0 8 0v6h-32z" fill="${c}"/><text x="0" y="76" font-size="7" font-weight="800" text-anchor="middle" fill="#0F172A" font-family="Inter,sans-serif">${t}</text></g>`,
 cn=(x,s,c,t,w,ink)=>`<g transform="translate(${x} 10) scale(${s})"><rect x="${-w/2}" y="0" width="${w}" height="96" rx="8" fill="${c}"/><rect x="${-w/2+4}" y="6" width="5" height="84" rx="2.5" fill="#fff" opacity=".35"/><rect x="${w/2-8}" y="6" width="8" height="84" rx="4" fill="#000" opacity=".16"/><rect x="${-w/2+3}" y="-3" width="${w-6}" height="7" rx="3.5" fill="#CBD5E1"/><rect x="${-w/2}" y="40" width="${w}" height="28" fill="#fff" opacity=".93"/><text x="0" y="58" font-size="${w>36?8:6.5}" font-weight="800" text-anchor="middle" fill="${ink||c}" font-family="Inter,sans-serif">${t}</text></g>`,
 pk=(x,y,c)=>`<rect x="${x}" y="${y}" width="30" height="34" rx="3" fill="${c}"/><rect x="${x+3}" y="${y+9}" width="24" height="16" rx="2" fill="#fff"/><path d="M${x+15} ${y+11}q5 6 0 11q-5-5 0-11z" fill="${c}"/><rect x="${x+2}" y="${y+2}" width="26" height="4" rx="2" fill="#fff" opacity=".35"/>`;
@@ -207,9 +208,9 @@ const list=()=>{const m=[[0,1e12],[0,9999],[10000,50000],[50001,1e12]][S.pr];con
 const shop=()=>`<label class="sr" for="s" style="position:absolute;left:-9999px">Rechercher</label><div style="position:relative"><input id="s" class="in" style="padding-left:40px" placeholder="Rechercher une boisson" value="${S.s}" autocomplete="off"><span style="position:absolute;left:10px;top:12px;color:var(--mut)">${ic("search")}</span></div>
 <div id="pl">${list()}</div>`;
 /* Code de parrainage propre à chaque compte. BRANCHER ICI : générer et garantir l’unicité côté serveur. */
-const myCode=()=>{const u=S.user;if(!u)return REF.code;if(!u.code){const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";u.code="FDKM-"+Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join("");try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}}return u.code};
+const myCode=()=>(S.user&&S.user.code)||REF.code;
 /* Bon d’achat = REF.pct % du montant produits de la première commande LIVRÉE de chaque filleul, moins ce qui a déjà été utilisé. BRANCHER ICI : calcul côté serveur. */
-const credit=()=>{if(!S.user)return 0;const c=myCode();let e=0;U.filter(x=>x.ref===c).forEach(f=>{const os=S.orders.filter(o=>o.u===f.phone),first=os[os.length-1];if(first&&first.step===3)e+=Math.round((first.sub||0)*REF.pct/100)});return Math.max(0,e-(S.user.used||0))};
+const credit=()=>S.user?VOUCHER:0;
 const refLink=()=>location.href.split(/[?#]/)[0]+"?ref="+myCode();
 const cp=t=>{try{navigator.clipboard.writeText(t).then(()=>toast("Copié"),()=>toast("Copie impossible sur cet appareil"))}catch(e){toast("Copie impossible sur cet appareil")}};
 const acct=()=>S.user?`<div class="card"><b>Connecté : ${esc(S.user.name)}</b><p class="mut" style="margin:4px 0 10px">${S.user.admin?"Compte administrateur (premier compte créé).":"Compte client."}</p>${S.user.admin?`<button class="btn p w" data-a="view" data-v="admin" style="margin-bottom:8px">Ouvrir l’espace admin</button>`:""}<button class="btn w" data-a="out">Se déconnecter</button></div>`:`<div class="card"><b>Tu n’es pas connecté</b><p class="mut" style="margin:4px 0 10px">Un compte te permet de suivre tes commandes et de parrainer tes proches.</p><button class="btn p w" data-a="gate">Se connecter ou s’inscrire</button></div>`;
@@ -226,18 +227,7 @@ ${S.err.g?`<p class="err">${S.err.g}</p>`:""}<button class="btn p w" data-a="aut
 <a href="https://wa.me/${STORE.wa}" target="_blank" rel="noopener" style="display:block;text-align:center;color:#fff;opacity:.85;margin-top:18px;padding:12px">Besoin d’aide ? Écris-nous sur WhatsApp</a></div>`};
 /* BRANCHER ICI : remplacer auth() par la vraie authentification serveur (ex. Supabase Auth). Ici le mot de passe est seulement haché (SHA-256) et gardé dans ce navigateur : suffisant pour un prototype, pas pour la production. */
 const hash=async x=>{try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("fdkm:"+x));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(x)}};
-async function auth(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+237")+dg,pw=f.gw||"",up=S.gt==="up";S.err={};
- if(dg.length<8)S.err.g="Entre un numéro de téléphone valide.";
- else if(pw.length<8)S.err.g="Le mot de passe doit contenir 8 caractères minimum.";
- else if(up&&pw!==f.gc)S.err.g="Les deux mots de passe sont différents.";
- else if(up&&(f.gn||"").trim().length<2)S.err.g="Entre ton nom.";
- if(S.err.g)return render();
- const hp=await hash(ph+pw);let u=U.find(x=>x.phone===ph);
- if(!up){if(!u||u.h!==hp){S.err.g="Numéro ou mot de passe incorrect.";return render()}}
- else{if(u){S.err.g="Ce numéro a déjà un compte. Va dans Connexion.";return render()}
-  u={name:f.gn.trim(),phone:ph,h:hp,admin:!U.length,ref:(f.rc||"").trim().toUpperCase()};U.push(u);try{localStorage.setItem("fdkm_u",JSON.stringify(U))}catch(e){}log("Nouveau compte : "+u.name+(u.admin?" (administrateur)":"")+(u.ref?", code parrain "+u.ref:""))}
- try{localStorage.setItem("fdkm_s",ph)}catch(e){}
- S.user=u;S.gate=false;f.gw=f.gc="";render()}
+async function auth(){return AUTH()}
 /* ============ DÉPÔT / RETRAIT (solde FDKM) ============
    DÉPÔT : l’admin configure les comptes de réception (Espace admin > Paiements). Le client voit ceux de son pays, paie, envoie la capture ; le dépôt reste « En attente » (30 min max) jusqu’à validation admin, qui crédite le solde.
    RETRAIT : le client enregistre ses comptes de retrait (« cartes »), saisit un montant et choisit une carte. Le solde est bloqué à l’envoi ; l’admin paie puis marque « payé » (ou refuse : le solde est rendu).
@@ -245,11 +235,11 @@ async function auth(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+23
    BRANCHER ICI : tout cela doit passer par un serveur (tables deposits, withdrawals, pay_accounts, stockage des captures, rôle admin vérifié côté serveur, prestataire de paiement agréé). */
 let MINDEP=+CFG.mind||4000,MINRET=+CFG.minr||2000;const DEPA0=[4000,7000,12000,18000,35000,70000,150000,400000];let DEPA=CFG.dep&&CFG.dep.length?CFG.dep:DEPA0;
 const DEPM={"Cameroun":["+237",["MTN MoMo","Orange Money"]],"Gabon":["+241",["Airtel Money","Moov Money"]],"Congo Brazzaville":["+242",["MTN MoMo","Airtel Money"]],"Congo RDC":["+243",["M-Pesa","Orange Money","Airtel Money"]],"Tchad":["+235",["Airtel Money","Moov Money"]],"Centrafrique":["+236",["Orange Money","Moov Money"]],"Bénin":["+229",["MTN MoMo","Moov Money"]],"Togo":["+228",["Moov Money","T-Money"]],"Côte d’Ivoire":["+225",["Orange Money","MTN MoMo","Moov Money","Wave"]],"Sénégal":["+221",["Orange Money","Wave","Free Money"]],"Mali":["+223",["Orange Money","Moov Money"]],"Burkina Faso":["+226",["Orange Money","Moov Money"]],"Niger":["+227",["Airtel Money","Moov Money"]],"Guinée Conakry":["+224",["Orange Money","MTN MoMo"]],"Guinée Bissau":["+245",["Orange Money","MTN MoMo"]],"Ghana":["+233",["MTN MoMo","Telecel Cash","AirtelTigo Money"]],"Kenya":["+254",["M-Pesa","Airtel Money"]]};
-let PAYACC=[];try{PAYACC=JSON.parse(localStorage.getItem("fdkm_pa")||"[]")}catch(e){}
-const spa=()=>{try{localStorage.setItem("fdkm_pa",JSON.stringify(PAYACC))}catch(e){}};
+let PAYACC=[];
+const spa=()=>{};
 const DST={wait:"En attente",ok:"Validé",no:"Refusé"},bdg=(st,t)=>`<span class="bd ${st}">${(t&&t[st])||DST[st]}</span>`,RST={wait:"En attente",ok:"Payé",no:"Refusé"};
 S.dm=0;S.dc="";S.dacc="";S.dimg="";S.dlast=null;S.dbusy=false;S.ra=0;S.racc="";S.rc="";S.ro="";S.rn="";S.rname="";
-const sv=()=>{try{localStorage.setItem("fdkm_u",JSON.stringify(U));return true}catch(e){return false}};
+const sv=()=>true;
 /* Journal du solde : chaque mouvement est enregistré avec le solde obtenu (u.led). BRANCHER ICI : table wallet_ledger côté serveur. */
 const mv=(u,amt,k,l)=>{const L=u.led||(u.led=[]);if(!L.length&&(u.bal||0)!==0)L.push({t:Date.now(),k:"init",a:u.bal,b:u.bal,l:"Solde avant l’historique"});u.bal=(u.bal||0)+amt;L.push({t:Date.now(),k,a:amt,b:u.bal,l});if(L.length>500)L.splice(0,L.length-500)};
 const sp=n=>n.toLocaleString("fr-FR").replace(/[\u202f\u00a0]/g," ");
@@ -258,7 +248,7 @@ const depOk=()=>S.dm>=MINDEP&&!!S.dimg&&PAYACC.some(a=>a.id===S.dacc&&a.c===S.dc
 const rOk=()=>S.ra>=MINRET&&S.ra<=bal()&&((S.user&&S.user.accs)||[]).some(a=>a.id===S.racc);
 const rsOk=()=>!!S.rc&&!!S.ro&&S.rn.length>=8&&S.rname.trim().length>=3;
 const wal=()=>`<div class="wal"><button class="wbal" data-a="view" data-v="sol" aria-label="Voir l’évolution de mon solde"><small>Solde FDKM</small><span class="bal">${fmt(bal())}</span><span class="lk">Voir l’évolution ›</span></button><div class="wb"><button class="btn p dpb" data-a="view" data-v="dep">${ic("plus")} Dépôt</button><button class="btn wg" data-a="view" data-v="ret">Retrait</button></div></div>`;
-function depUpd(){const b=$("#dpb");if(b)b.disabled=!depOk()||S.dbusy;document.querySelectorAll(".amt").forEach(x=>x.classList.toggle("on",+x.dataset.v===S.dm));const m=$("#dme");if(m)m.hidden=!(S.dm>0&&S.dm<MINDEP);const d=$("#dam");if(d)d.textContent=S.dm?fmt(S.dm):"le montant choisi"}
+function depUpd(){const b=$("#dpb");if(b)b.disabled=!depOk()||S.dbusy;document.querySelectorAll(".amt").forEach(x=>x.classList.toggle("on",+x.dataset.v===S.dm));const m=$("#dme");if(m)m.hidden=!(S.dm>0&&S.dm<MINDEP);const d=$("#dam");if(d)d.textContent=S.dm?fmt(S.dm):"le montant choisi";const u=$("#dus"),a=PAYACC.find(x=>x.id===S.dacc);if(u&&a)u.textContent=ussdOf(a)}
 function rUpd(){const b=$("#rpb");if(b)b.disabled=!rOk();const m=$("#rme");if(m){m.hidden=!(S.ra>0&&(S.ra<MINRET||S.ra>bal()));m.textContent=S.ra>bal()?"Montant supérieur à ton solde.":"Le montant minimum est "+sp(MINRET)+" XAF."}const v=$("#rsv");if(v)v.disabled=!rsOk()}
 function pickShot(f){if(!f)return;if(!/^image\//.test(f.type)){toast("Choisis une image (capture d’écran).");return}
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.dimg=c.toDataURL("image/jpeg",.6);const v=$("#dpv");if(v){v.src=S.dimg;$("#dpvw").hidden=false}depUpd()};im.onerror=()=>toast("Image illisible, essaie une autre capture.");im.src=r.result};r.readAsDataURL(f)}
@@ -280,7 +270,7 @@ dep:()=>{const M=S.dc?PAYACC.filter(a=>a.c===S.dc&&a.on!==false):[],sel=M.find(a
 <div class="st"><b>Ton pays</b></div>${chipsC("dc",S.dc)}
 <div class="st"><b>Méthode de paiement</b></div>
 ${!S.dc?`<p class="mut">Choisis d’abord ton pays pour voir les moyens de paiement disponibles.</p>`:(CFG.pl||{})[S.dc]?`<a class="btn p w" href="${esc(CFG.pl[S.dc])}" target="_blank" rel="noopener">Payer en ligne (${esc(S.dc)})</a><p class="mut">Ce lien gère tout le dépôt.</p>`:M.length?M.map(x=>`<div class="opt ${S.dacc===x.id?"on":""}" data-a="dsel" data-v="${x.id}" role="button" tabindex="0">${ic("phone")}<div style="flex:1"><b>${esc(x.op)}</b><br><span class="mut">${esc(x.num)} · ${esc(x.name)}</span></div></div>`).join(""):`<p class="mut">Aucun moyen de paiement n’est encore disponible pour ${esc(S.dc)}. Contacte le service client.</p>`}
-${sel?`<div class="card" style="background:var(--ph);margin:10px 0"><b>Comment payer</b><p class="mut" style="margin:6px 0 10px">Envoie <b id="dam" style="color:var(--tx)">${S.dm?fmt(S.dm):"le montant choisi"}</b> avec ${esc(sel.op)} au numéro ci-dessous, puis envoie la capture du paiement.</p><div class="row"><span>Numéro</span><b>${esc(sel.num)}</b></div><div class="row"><span>Nom du compte</span><b>${esc(sel.name)}</b></div><button class="btn w" data-a="cpn" data-v="${esc(sel.num)}" style="margin-top:6px">Copier le numéro</button></div>
+${sel?`<div class="card" style="background:var(--ph);margin:10px 0"><b>Comment payer</b><p class="mut" style="margin:6px 0 10px">Envoie <b id="dam" style="color:var(--tx)">${S.dm?fmt(S.dm):"le montant choisi"}</b> avec ${esc(sel.op)} au numéro ci-dessous, puis envoie la capture du paiement.</p><div class="row"><span>Numéro</span><b>${esc(sel.num)}</b></div><div class="row"><span>Nom du compte</span><b>${esc(sel.name)}</b></div>${sel.ussd?`<div class="row"><span>Code à composer</span><b id="dus" style="word-break:break-all;text-align:right">${esc(ussdOf(sel))}</b></div><button class="btn p w" data-a="cpu" style="margin-top:6px">Copier le code de paiement</button><p class="mut" style="margin:8px 0 0;font-size:13px">1. Copie le code. 2. Colle-le dans le clavier de ton téléphone et valide. 3. Entre ton code secret pour confirmer.</p><button class="btn w" data-a="cpn" data-v="${esc(sel.num)}" style="margin-top:6px">Copier seulement le numéro</button>`:`<button class="btn w" data-a="cpn" data-v="${esc(sel.num)}" style="margin-top:6px">Copier le numéro</button>`}</div>
 <div class="st"><b>Capture du paiement</b></div>
 <label class="btn w" for="dsh">${ic("plus")} Choisir la capture</label><input id="dsh" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
 <div id="dpvw" ${S.dimg?"":"hidden"} style="margin-top:10px"><img id="dpv" class="shot" ${S.dimg?`src="${S.dimg}"`:""} alt="Aperçu de la capture"></div>`:""}
@@ -332,10 +322,10 @@ ${wt.length?`<div class="card" style="background:#FEF3C7;color:#92400E;border-co
 <div class="sec">Mouvements</div>
 ${L.length?L.slice().reverse().slice(0,60).map(x=>`<div class="card"><div class="row"><span><b>${esc(x.l)}</b><br><span class="mut">${dt(x.t)}</span></span><span style="text-align:right"><b class="${x.k==="init"?"":x.a>=0?"mvp":"mvn"}">${x.k==="init"?"":(x.a>=0?"+ ":"− ")}${fmt(Math.abs(x.a))}</b><br><span class="mut">Solde : ${fmt(x.b)}</span></span></div></div>`).join(""):`<div class="card mut">Aucun mouvement pour l’instant.</div>`}
 <p class="mut">Ton solde sert à payer tes commandes. Les dépôts en attente et les bons d’achat de parrainage n’en font pas partie.</p>`},
-fil:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),ok=x=>S.orders.some(o=>o.u===x.phone&&o.step===3),n=F.filter(ok).length;
+fil:()=>{const c=myCode(),F=REFS,ok=x=>x.ok,n=F.filter(ok).length;
  return `<h2 style="margin-top:0">Mes filleuls</h2><div class="card"><div class="row"><span>Filleuls inscrits</span><b>${F.length}</b></div><div class="row"><span>Première commande livrée</span><b>${n}</b></div><div class="row"><span>Bon d’achat disponible</span><b>${fmt(credit())}</b></div></div>${F.length?F.map(x=>`<div class="card row"><b>${esc(x.name.split(" ")[0])}</b><span class="mut">${ok(x)?"Commande livrée : bon d’achat acquis":"Inscrit, en attente de commande"}</span></div>`).join(""):`<div class="card"><b>Aucun filleul pour l’instant</b><p class="mut" style="margin:4px 0 10px">Partage ton code ${c} : quand un proche s’inscrit avec, il apparaît ici.</p><button class="btn p w" data-a="tab" data-t="ref">Voir mon code</button></div>`}<p class="mut">Un seul niveau : tu vois uniquement les personnes que tu as parrainées directement.</p>`},
 admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div class="card">Accès réservé au premier compte créé.</div>`;
- const DP=U.flatMap(u=>u.dep||[]),dw=DP.filter(x=>x.st==="wait"),WD=U.flatMap(u=>u.wd||[]),ww=WD.filter(x=>x.st==="wait"),T=[["ov","📊","Aperçu"],["or","🛒","Commandes"],["pr","📦","Produits"],["li","🚚","Livraison"],["dp","⬆️","Dépôts"+(dw.length?" ("+dw.length+")":"")],["rt","⬇️","Retraits"+(ww.length?" ("+ww.length+")":"")],["pa","💳","Paiements"],["pm","🎟️","Promos"],["cl","👥","Clients"],["se","⚙️","Réglages"]],O=S.orders,ca=O.reduce((a,o)=>a+o.tot,0),low=[];
+ const DP=U.flatMap(u=>u.dep||[]),dw=DP.filter(x=>x.st==="wait"),WD=U.flatMap(u=>u.wd||[]),ww=WD.filter(x=>x.st==="wait"),T=[["ov","📊","Aperçu"],["or","🛒","Commandes"],["pr","📦","Produits"],["li","🚚","Livraison"],["dp","⬆️","Dépôts"+(dw.length?" ("+dw.length+")":"")],["rt","⬇️","Retraits"+(ww.length?" ("+ww.length+")":"")],["pa","💳","Paiements"],["pm","🎟️","Promos"],["cl","👥","Clients"],["se","⚙️","Réglages"]],O=ADMO,ca=O.reduce((a,o)=>a+o.tot,0),low=[];
  PRODUCTS.forEach(p=>p.f.forEach(f=>{if(f.s<=10)low.push(p.n+" ("+f.l+") : "+f.s)}));
  const P={
  ov:`<div class="grid">${[["Comptes créés",U.length],["Commandes",O.length],["Chiffre d’affaires",fmt(ca)],["Dépôts validés",fmt(DP.filter(x=>x.st==="ok").reduce((a,x)=>a+x.amt,0))],["Retraits payés",fmt(WD.filter(x=>x.st==="ok").reduce((a,x)=>a+x.amt,0))],["Dépôts en attente",dw.length+" ("+fmt(dw.reduce((a,x)=>a+x.amt,0))+")",1],["Retraits en attente",ww.length+" ("+fmt(ww.reduce((a,x)=>a+x.amt,0))+")",1],["Commandes à traiter",O.filter(o=>o.step<3).length,1]].map(k=>`<div class="card kp ${k[2]?"w":""}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("")}</div><div class="card"><b>Niveaux VIP</b>${PRODUCTS.map(p=>`<div class="row"><span><b>VIP ${p.vip}</b> · ${esc(p.n)}</span><span class="mut">${fmt(p.f[0].p)}</span></div>`).join("")}</div><div class="card"><b>Stock bas (10 ou moins)</b><p class="mut" style="margin:4px 0 0">${low.length?low.map(esc).join("<br>"):"Aucune alerte."}</p></div><div class="card"><b>Journal d’activité</b>${S.log.length?S.log.slice(0,15).map(l=>`<div class="mut" style="padding:4px 0">${l.t} · ${esc(l.m)}</div>`).join(""):`<p class="mut" style="margin:4px 0 0">Rien pour l’instant.</p>`}</div>`,
@@ -343,7 +333,7 @@ admin:()=>{if(!S.user||!S.user.admin)return `${back()}<h2>Espace admin</h2><div 
  pr:PRODUCTS.map((p,pi)=>`<div class="card"><b>${p.vip?"VIP "+p.vip+" · ":""}${p.n}</b><div class="pim"><div class="pth">${art(p)}</div><div><label class="btn" style="cursor:pointer">📷 ${IMG[p.id]?"Changer":"Ajouter"} l’image<input type="file" accept="image/*" data-img="${p.id}" hidden></label>${IMG[p.id]?`<button class="btn" data-a="imgdel" data-id="${p.id}" style="margin-top:8px">Retirer l’image</button>`:""}</div></div>${p.f.map((f,i)=>`<div class="mut" style="margin-top:8px">${f.l}</div><div style="display:flex;gap:8px"><label style="flex:1" class="mut">Prix (XAF)<input class="in" type="number" min="0" data-ad="p" data-p="${pi}" data-i="${i}" value="${f.p}"></label><label style="flex:1" class="mut">Stock<input class="in" type="number" min="0" data-ad="s" data-p="${pi}" data-i="${i}" value="${f.s}"></label></div><div style="display:flex;gap:8px"><label style="flex:1" class="mut">Gain journalier (XAF)<input class="in" type="number" min="0" data-ad="g" data-p="${pi}" data-i="${i}" value="${f.g||0}"></label><label style="flex:1" class="mut">Nombre de jours<input class="in" type="number" min="0" data-ad="j" data-p="${pi}" data-i="${i}" value="${f.j||0}"></label></div>`).join("")}</div>`).join("")+`<button class="btn p w" data-a="savepr" style="margin-bottom:12px">Enregistrer les produits</button>`,
  dp:(dw.length?dw.map(x=>`<div class="card"><div class="row"><b>${x.id} · ${esc(x.cl||"Client")}</b><b class="pr">${fmt(x.amt)}</b></div><div class="mut" style="margin-bottom:8px">${esc(x.c)} · ${esc(x.op)} → ${esc(x.ph)}${x.an?" ("+esc(x.an)+")":""}<br>${x.t}</div>${x.img?`<img class="shot" src="${x.img}" alt="Capture du paiement">`:`<p class="mut">Aucune capture.</p>`}<div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" style="flex:1" data-a="dok" data-id="${x.id}">Valider</button><button class="btn" style="flex:1" data-a="dno" data-id="${x.id}">Refuser</button></div></div>`).join(""):`<div class="card mut">Aucun dépôt en attente.</div>`)+(DP.some(x=>x.st&&x.st!=="wait")?`<h3 style="margin:16px 0 8px">Déjà traités</h3>`+DP.filter(x=>x.st&&x.st!=="wait").map(x=>`<div class="card row"><span><b>${x.id}</b> · ${esc(x.cl||"")}<br><span class="mut">${esc(x.op||"")} · ${x.t2||""}</span></span><span style="text-align:right"><b>${fmt(x.amt)}</b><br>${bdg(x.st)}</span></div>`).join(""):""),
  rt:(ww.length?ww.map(x=>`<div class="card"><div class="row"><b>${x.id} · ${esc(x.cl||"Client")}</b><b class="pr">${fmt(x.amt)}</b></div><div class="mut">À payer : ${esc(x.c)} · ${esc(x.op)}<br><b style="color:var(--tx)">${esc(x.ph)}</b> · ${esc(x.name)}<br>${x.t}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn p" style="flex:1" data-a="rok" data-id="${x.id}">Marquer payé</button><button class="btn" style="flex:1" data-a="rno" data-id="${x.id}">Refuser</button></div><p class="mut" style="margin:8px 0 0;font-size:13px">Refuser rend le montant au solde du client.</p></div>`).join(""):`<div class="card mut">Aucun retrait en attente.</div>`)+(WD.some(x=>x.st!=="wait")?`<h3 style="margin:16px 0 8px">Déjà traités</h3>`+WD.filter(x=>x.st!=="wait").map(x=>`<div class="card row"><span><b>${x.id}</b> · ${esc(x.cl||"")}<br><span class="mut">${esc(x.op)} · ${x.t2||""}</span></span><span style="text-align:right"><b>${fmt(x.amt)}</b><br>${bdg(x.st,RST)}</span></div>`).join(""):""),
- pa:`<div class="card"><b>Compte de réception des dépôts</b><p class="mut" style="margin:4px 0 8px">Les clients voient ces comptes dans l’écran Dépôt, selon leur pays. Le numéro doit être un compte qui t’appartient.</p><select id="pac" class="in">${COUNTRIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><input id="pao" class="in" list="opl" placeholder="Opérateur (ex. MTN MoMo)"><datalist id="opl">${[...new Set(Object.values(DEPM).flatMap(v=>v[1]))].map(o=>`<option value="${o}">`).join("")}</datalist><input id="pan" class="in" inputmode="numeric" placeholder="Numéro (sans l’indicatif du pays)"><input id="pas" class="in" placeholder="Nom du titulaire du compte">${S.err.pa?`<p class="err">${S.err.pa}</p>`:""}<button class="btn p w" data-a="addpa">Ajouter ce compte</button></div>`+(PAYACC.length?PAYACC.map(x=>`<div class="card"><div class="row"><b>${esc(x.c)} · ${esc(x.op)}</b><span class="bd ${x.on===false?"no":"ok"}">${x.on===false?"Désactivé":"Actif"}</span></div><div class="mut">${esc(x.num)} · ${esc(x.name)}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-a="paoff" data-id="${x.id}">${x.on===false?"Activer":"Désactiver"}</button><button class="btn" style="flex:1" data-a="padel" data-id="${x.id}">Supprimer</button></div></div>`).join(""):`<div class="card mut">Aucun compte configuré : les clients ne verront aucun moyen de paiement.</div>`),
+ pa:`<div class="card"><b>Compte de réception des dépôts</b><p class="mut" style="margin:4px 0 8px">Les clients voient ces comptes dans l’écran Dépôt, selon leur pays. Le numéro doit être un compte qui t’appartient.</p><select id="pac" class="in">${COUNTRIES.map(c=>`<option>${c[0]}</option>`).join("")}</select><input id="pao" class="in" list="opl" placeholder="Opérateur (ex. MTN MoMo)"><datalist id="opl">${[...new Set(Object.values(DEPM).flatMap(v=>v[1]))].map(o=>`<option value="${o}">`).join("")}</datalist><input id="pan" class="in" inputmode="numeric" placeholder="Numéro (sans l’indicatif du pays)"><input id="pas" class="in" placeholder="Nom du titulaire du compte"><input id="pau" class="in" placeholder="Code USSD (facultatif) ex. *126*14*677479589*montant#" autocapitalize="none" autocomplete="off"><p class="mut" style="margin:-4px 0 8px;font-size:13px">Écris le mot « montant » à l’endroit où le montant doit apparaître : il est remplacé par le montant choisi par le client.</p>${S.err.pa?`<p class="err">${S.err.pa}</p>`:""}<button class="btn p w" data-a="addpa">Ajouter ce compte</button></div>`+(PAYACC.length?PAYACC.map(x=>`<div class="card"><div class="row"><b>${esc(x.c)} · ${esc(x.op)}</b><span class="bd ${x.on===false?"no":"ok"}">${x.on===false?"Désactivé":"Actif"}</span></div><div class="mut">${esc(x.num)} · ${esc(x.name)}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-a="paoff" data-id="${x.id}">${x.on===false?"Activer":"Désactiver"}</button><button class="btn" style="flex:1" data-a="padel" data-id="${x.id}">Supprimer</button></div></div>`).join(""):`<div class="card mut">Aucun compte configuré : les clients ne verront aucun moyen de paiement.</div>`),
  li:`<div class="card"><b>Tarif de livraison par pays (XAF)</b><p class="mut">Un tarif unique par pays.</p>${COUNTRIES.map((c,i)=>`<label class="row">${c[0]}<input class="in" style="width:130px;margin:0" type="number" min="0" data-ad="co" data-i="${i}" value="${c[1]}"></label>`).join("")}</div>`,
  pm:`<div class="card"><b>Créer un code promo</b><p class="mut" style="margin:4px 0 8px">Réduction sur un achat.</p><input id="nc" class="in" placeholder="Code (ex. NOEL10)"><input id="np" class="in" type="number" placeholder="Réduction en % (1 à 30)">${S.err.pm?`<p class="err">${S.err.pm}</p>`:""}<button class="btn p w" data-a="addpromo">Créer le code</button></div>${Object.keys(PROMOS).map(k=>`<div class="card row"><b>${esc(k)}</b><span>${PROMOS[k].pct} %</span></div>`).join("")}`,
  se:`<div class="card"><b>Paramètres généraux</b><div style="height:8px"></div>${sf("cn","Nom du site",CFG.name||"FDKM")}${sf("ce","Email support",CFG.em,"contact@exemple.com",'type="email"')}${sf("cwa","WhatsApp support",CFG.wa||lk("wa"),"237 6XX XX XX XX",'inputmode="tel"')}${sf("cs","Assistance (Telegram ou WhatsApp)",CFG.sup,"https://t.me/ton_compte ou numéro WhatsApp")}${sf("ctu","Nom d’utilisateur Telegram (service en ligne)",CFG.tgu,"@ton_compte")}${sf("cw","Lien du groupe WhatsApp",CFG.gw,"https://chat.whatsapp.com/...")}${sf("ct","Lien du groupe Telegram",CFG.gt,"https://t.me/+...")}${sf("cpct","Bon de parrainage par filleul (%)",REF.pct,"",'inputmode="decimal"')}${sf("cmind","Dépôt minimum (XAF)",MINDEP,"",'inputmode="numeric"')}${sf("cminr","Retrait minimum (XAF)",MINRET,"",'inputmode="numeric"')}${sf("cfee","Frais de retrait (%)",CFG.fee||0,"",'inputmode="decimal"')}<label style="display:flex;gap:10px;align-items:flex-start;margin:12px 0"><input id="cmt" type="checkbox" ${CFG.maint?"checked":""} style="width:22px;height:22px;flex:none"><span>Activer le mode maintenance (bloque l’accès aux clients, pas aux admins)</span></label>${S.err.se?`<p class="err">${S.err.se}</p>`:""}</div>
@@ -373,7 +363,7 @@ cart:()=>{if(!S.cart.length)return `${back()}<h2>Ma commande</h2><div class="car
  <input class="in" data-f="v" placeholder="Ville" value="${S.f.v}">${e.v?`<p class="err">${e.v}</p>`:""}</div>
  <div class="card"><b>Récapitulatif</b><div style="height:6px"></div>${S.cart.map(x=>`<div class="row"><span>${PRODUCTS.find(y=>y.id===x.pid).n} × ${x.q}</span><span>${fmt(PRODUCTS.find(y=>y.id===x.pid).f[x.fi].p*x.q)}</span></div>`).join("")}${rem||vc?`<div class="row"><span>Sous-total</span><span>${fmt(st)}</span></div>`:""}${rem?`<div class="row"><span>Remise ${pm.pct} %</span><span>− ${fmt(rem)}</span></div>`:""}${vc?`<div class="row"><span>Bon d’achat parrainage</span><span>− ${fmt(vc)}</span></div>`:""}${fee?`<div class="row"><span>Livraison ${S.country}</span><span>${fmt(fee)}</span></div>`:""}<div class="row tot"><span>Total</span><span>${fmt(tot)}</span></div></div>
  ${S.user&&bal()<tot?`<p class="err">Solde insuffisant (${fmt(bal())}). <button class="btn" data-a="view" data-v="dep" style="margin-left:6px">Faire un dépôt</button></p>`:""}<button class="btn p w" data-a="order" ${S.busy||(S.user&&bal()<tot)?"disabled":""}>${S.busy?"Paiement en cours…":"Payer "+fmt(tot)}</button>`},
-ref:()=>{const c=myCode(),F=U.filter(x=>x.ref===c),n=F.filter(x=>S.orders.some(o=>o.u===x.phone&&o.step===3)).length,lk=refLink();
+ref:()=>{const c=myCode(),F=REFS,n=F.filter(x=>x.ok).length,lk=refLink();
  return `<h2 style="margin-top:0">Parrainage</h2>
 <div class="ban" style="border-left-width:0"><div class="grid" style="gap:10px">${[[F.length,"Filleuls inscrits"],[n,"Premières commandes livrées"],[fmt(credit()),"Bon d’achat disponible"],[REF.pct+" %","Bon par filleul"]].map(k=>`<div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 8px;text-align:center"><b style="font:700 24px 'Plus Jakarta Sans';display:block">${k[0]}</b><span style="font-size:13px;opacity:.85">${k[1]}</span></div>`).join("")}</div></div>
 <div class="card" style="margin-top:12px"><b>Mon lien d’invitation</b><div style="border:2px dashed var(--acc);border-radius:12px;padding:12px;margin:10px 0;word-break:break-all;color:var(--acc);font-weight:600">${esc(lk)}</div><button class="btn p w" data-a="copylink">Copier le lien</button></div>
@@ -392,12 +382,117 @@ acc:()=>{if(!S.user)return `<h2 style="margin-top:0">Compte</h2>${acct()}`;const
  <div class="tg">${tl('data-a="view" data-v="sol"',"Évolution du solde",ic("chart"))}${tl('data-a="view" data-v="dep"',"Dépôt",ic("plus"))}${tl('data-a="view" data-v="ret"',"Retrait",ic("send"))}${tl('data-a="view" data-v="dh"',"Historique des dépôts",ic("hist"))}${tl('data-a="view" data-v="rh"',"Historique des retraits",ic("hist"))}</div>
  ${u.admin?`<button class="btn p w" data-a="view" data-v="admin" style="margin-top:22px">Ouvrir l’espace admin</button>`:""}
  <div class="card" style="margin-top:22px"><div class="row"><b>Niveau ${l[0]}</b><span class="mut">${n} commande(s) livrée(s)</span></div><p class="mut" style="margin:4px 0 10px">${l[2]}</p><button class="btn" data-a="view" data-v="lvl">Voir les niveaux</button></div>
- <div class="sec">Mes commandes</div>${S.orders.length?S.orders.map((o,i)=>`<div class="card"><div class="row"><b>Commande ${o.id}</b><span>${fmt(o.tot)}</span></div><div class="mut">${o.country} · ${o.pay}</div><div class="steps">${STEPS.map((s,j)=>`<i class="${j<=o.step?"on":""}"></i>`).join("")}</div><b>${STEPS[o.step]}</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${o.step<3?`<button class="btn" data-a="adv" data-i="${i}">Simuler l’étape suivante</button>`:o.ex?`<span class="mut">Demande d’échange envoyée</span>`:`<button class="btn" data-a="exch" data-i="${i}">Demander un échange</button>`}</div></div>`).join(""):`<div class="card mut">Aucune commande pour l’instant.</div>`}
+ <div class="sec">Mes commandes</div>${S.orders.length?S.orders.map((o,i)=>`<div class="card"><div class="row"><b>Commande ${o.id}</b><span>${fmt(o.tot)}</span></div><div class="mut">${o.country} · ${o.pay}</div><div class="steps">${STEPS.map((s,j)=>`<i class="${j<=o.step?"on":""}"></i>`).join("")}</div><b>${STEPS[o.step]}</b><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">${o.step<3?"":o.ex?`<span class="mut">Demande d’échange envoyée</span>`:`<button class="btn" data-a="exch" data-i="${i}">Demander un échange</button>`}</div></div>`).join(""):`<div class="card mut">Aucune commande pour l’instant.</div>`}
  <button class="lo" data-a="out">Se déconnecter</button>`},
 lvl:()=>`${back()}<h2>Niveaux</h2>${LEVELS.map(l=>`<div class="card"><b>${l[0]}</b> <span class="mut">· dès ${l[1]} commandes livrées</span><p class="mut" style="margin:4px 0 0">${l[2]}</p></div>`).join("")}`,
 help:()=>`${back()}<h2>Aide et support</h2><div class="card"><b>WhatsApp FDKM</b><p class="mut" style="margin:4px 0 10px">${STORE.hours}. Numéro : ${STORE.wa.slice(3)} (+${STORE.wa.slice(0,3)}).</p><a class="btn p w" href="https://wa.me/${STORE.wa}" target="_blank" rel="noopener">${ic("chat")} Écrire sur WhatsApp</a></div>
  ${[["Comment est calculée la livraison ?","Un tarif unique par pays, affiché dans le panier avant de payer."],["Puis-je échanger un produit ?","Oui, sous 7 jours si le produit est neuf et non ouvert."],["Comment payer ?","Avec ton solde FDKM : fais d’abord un dépôt (bouton Dépôt dans Accueil ou Compte), puis paie ta commande."]].map(q=>`<div class="card"><b>${q[0]}</b><p class="mut" style="margin:4px 0 0">${q[1]}</p></div>`).join("")}
  <div class="card"><b>Sécurité</b><p class="mut" style="margin:4px 0 0">FDKM ne te demande jamais ton mot de passe ni ton code secret Mobile Money.</p></div>`};
+
+/* ============ SUPABASE (base de données, comptes, stockage) ============ */
+const SB=window.supabase.createClient("https://hxgczurdkgxmhafjknyx.supabase.co","sb_publishable_6siNJM23w0XFlQOpRnEJZw_T2O2_Afv");
+const CORD=["Cameroun","Gabon","Congo Brazzaville","Congo RDC","Tchad","Centrafrique","Bénin","Togo","Côte d’Ivoire","Sénégal","Mali","Burkina Faso","Niger","Guinée Conakry","Guinée Bissau","Ghana","Kenya"];
+const T0=t=>new Date(t).toLocaleString("fr-FR"),em=ph=>String(ph).replace(/\D/g,"")+"@fdkm.app",msg=e=>String((e&&e.message)||e||"Erreur"),E=r=>{if(r&&r.error)throw r.error;return r.data};
+const mapUser=p=>({id:p.id,name:p.name,phone:p.phone,admin:p.is_admin,code:p.referral_code,ref:p.referred_by||"",bal:+p.balance,used:+p.voucher_used,accs:[],dep:[],wd:[],led:[]});
+const mDep=(x,n)=>({id:x.code,uid:x.id,cl:n,amt:+x.amount,c:x.country,op:x.operator,ph:x.account_number,an:x.account_name,path:x.screenshot_path,t:T0(x.created_at),t2:x.decided_at?T0(x.decided_at):"",st:x.status});
+const mWd=(x,n)=>({id:x.code,uid:x.id,cl:n,amt:+x.amount,fee:+x.fee,c:x.country,op:x.operator,ph:x.phone,name:x.holder_name,t:T0(x.created_at),t2:x.decided_at?T0(x.decided_at):"",st:x.status});
+const mOrd=(o,ph)=>({id:o.code,uid:o.id,tot:+o.total,sub:+o.subtotal,country:o.country,pay:o.pay_method,step:o.step,u:ph,cl:o.customer_name,ph:o.phone,v:o.address,ln:o.summary||"",ex:o.exchange_requested});
+function applyCfg(){if(+CFG.pct>0)REF.pct=+CFG.pct;MINDEP=+CFG.mind||4000;MINRET=+CFG.minr||2000;DEPA=CFG.dep&&CFG.dep.length?CFG.dep:DEPA0}
+async function loadPublic(){
+ const [pr,fm,dr,st]=await Promise.all([SB.from("products").select("*").eq("active",true).order("position"),SB.from("product_formats").select("*").order("position"),SB.from("delivery_rates").select("*"),SB.from("app_settings").select("*").eq("key","config").maybeSingle()]);
+ const P=E(pr),F=E(fm),D=E(dr),c=E(st);
+ PRODUCTS.length=0;
+ P.forEach(p=>{PRODUCTS.push({id:p.id,vip:p.vip,cat:p.category,n:p.name,k:p.kind,c:p.color,d:p.description,dlc:p.dlc,f:F.filter(f=>f.product_id===p.id).map(f=>({id:f.id,l:f.label,p:+f.price,s:f.stock,g:+f.daily_gain,j:f.days}))});if(p.image_path)IMG[p.id]=p.image_path;else delete IMG[p.id]});
+ COUNTRIES.length=0;D.sort((a,b)=>CORD.indexOf(a.country)-CORD.indexOf(b.country)).forEach(r=>COUNTRIES.push([r.country,+r.fee]));
+ CFG=(c&&c.value)||{};applyCfg()}
+async function loadUser(){
+ const {data:{session}}=await SB.auth.getSession();
+ if(!session){S.user=null;S.orders=[];U=[];ADMO=[];S.gate=true;return}
+ const uid=session.user.id,q=(t,o)=>SB.from(t).select("*").eq("user_id",uid).order("created_at",{ascending:o});
+ const [pf,ac,dp,wd,ld,od,pa,vc,rf]=await Promise.all([SB.from("profiles").select("*").eq("id",uid).single(),q("withdrawal_accounts",true),q("deposits",false),q("withdrawals",false),SB.from("ledger").select("*").eq("user_id",uid).order("created_at",{ascending:true}).limit(500),q("orders",false),SB.from("pay_accounts").select("*"),SB.rpc("my_voucher"),SB.rpc("my_referrals")]);
+ const u=mapUser(E(pf));
+ u.accs=E(ac).map(a=>({id:a.id,c:a.country,op:a.operator,ph:a.phone,name:a.holder_name}));
+ u.dep=E(dp).map(x=>mDep(x,u.name));u.wd=E(wd).map(x=>mWd(x,u.name));
+ u.led=E(ld).map(x=>({t:new Date(x.created_at).getTime(),k:x.kind,a:+x.amount,b:+x.balance_after,l:x.label}));
+ S.user=u;S.orders=E(od).map(o=>mOrd(o,u.phone));
+ PAYACC=E(pa).map(a=>({id:a.id,c:a.country,op:a.operator,num:a.number,name:a.holder_name,on:a.active,ussd:a.ussd||""}));
+ VOUCHER=+E(vc)||0;REFS=(E(rf)||[]).map(r=>({name:r.name,ok:r.delivered}));
+ U=[u];ADMO=[];
+ if(u.admin)await loadAdmin();
+ S.gate=false}
+async function loadAdmin(){
+ const a=(t,k)=>SB.from(t).select("*").order(k,{ascending:false});
+ const [pf,dp,wd,od,pm,lg]=await Promise.all([SB.from("profiles").select("*").order("created_at"),a("deposits","created_at"),a("withdrawals","created_at"),a("orders","created_at"),SB.from("promo_codes").select("*"),SB.from("activity_log").select("*").order("created_at",{ascending:false}).limit(100)]);
+ const P=E(pf),D=E(dp),W=E(wd),O=E(od),ph={};P.forEach(p=>ph[p.id]=p.phone);
+ U=P.map(p=>{const m=mapUser(p);m.dep=D.filter(x=>x.user_id===p.id).map(x=>mDep(x,p.name));m.wd=W.filter(x=>x.user_id===p.id).map(x=>mWd(x,p.name));return m});
+ for(const u of U)for(const x of u.dep)if(x.st==="wait"&&x.path){const r=await SB.storage.from("deposit-screenshots").createSignedUrl(x.path,3600);if(r.data)x.img=r.data.signedUrl}
+ ADMO=O.map(o=>mOrd(o,ph[o.user_id]));
+ Object.keys(PROMOS).forEach(k=>delete PROMOS[k]);E(pm).forEach(r=>{PROMOS[r.code]={pct:r.pct,txt:"Code "+r.code+", "+r.pct+" % sur ta commande"}});
+ S.log=E(lg).map(x=>({t:T0(x.created_at),m:x.message}))}
+const refresh=async()=>{await loadPublic();await loadUser()};
+async function AUTH(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+237")+dg,pw=f.gw||"",up=S.gt==="up";S.err={};
+ if(dg.length<8)S.err.g="Entre un numéro de téléphone valide.";
+ else if(pw.length<8)S.err.g="Le mot de passe doit contenir 8 caractères minimum.";
+ else if(up&&pw!==f.gc)S.err.g="Les deux mots de passe sont différents.";
+ else if(up&&(f.gn||"").trim().length<2)S.err.g="Entre ton nom.";
+ if(S.err.g)return render();
+ try{
+  if(up){const r=await SB.auth.signUp({email:em(ph),password:pw,options:{data:{name:f.gn.trim(),phone:ph,ref:(f.rc||"").trim().toUpperCase()}}});
+   if(r.error){S.err.g=/registered|already/i.test(r.error.message)?"Ce numéro a déjà un compte. Va dans Connexion.":r.error.message;return render()}
+   if(!r.data.session){const s2=await SB.auth.signInWithPassword({email:em(ph),password:pw});if(s2.error){S.err.g="Compte créé, mais la confirmation par email est active dans Supabase : désactive-la (Authentication > Sign In / Providers > Email) puis connecte-toi.";return render()}}
+  }else{const s2=await SB.auth.signInWithPassword({email:em(ph),password:pw});if(s2.error){S.err.g="Numéro ou mot de passe incorrect.";return render()}}
+  await loadUser();f.gw=f.gc="";render()
+ }catch(e){S.err.g=msg(e);render()}}
+async function boot(){$("#app").innerHTML='<p class="mut" style="text-align:center;padding:60px 0">Chargement…</p>';
+ try{Object.keys(PROMOS).forEach(k=>delete PROMOS[k]);await loadPublic();await loadUser()}catch(e){console.error(e);S.user=null;S.gate=true;toast("Connexion au serveur impossible : "+msg(e))}
+ render()}
+const isAdm=()=>S.user&&S.user.admin;
+const ussdOf=a=>(a.ussd||"").replace(/montant/gi,S.dm>0?String(S.dm):"montant");
+const AX={
+ cpu(d,go){const a=PAYACC.find(x=>x.id===S.dacc);if(!a||!a.ussd)return;if(!(S.dm>0))return toast("Choisis d’abord le montant du dépôt.");cp(ussdOf(a))},
+ async out(d,go){await SB.auth.signOut();S.user=null;S.orders=[];U=[];ADMO=[];S.gate=true;go()},
+ async dpay(d,go){if(!depOk()||!S.user||S.dbusy)return;const ac=PAYACC.find(x=>x.id===S.dacc);S.dbusy=true;go();
+  try{const blob=await(await fetch(S.dimg)).blob(),path=S.user.id+"/"+Date.now()+".jpg";
+   E(await SB.storage.from("deposit-screenshots").upload(path,blob,{contentType:"image/jpeg"}));
+   const id=E(await SB.rpc("create_deposit",{p_amount:S.dm,p_account_id:ac.id,p_screenshot_path:path}));
+   await loadUser();S.dlast=S.user.dep.find(x=>x.uid===id)||S.user.dep[0];S.dbusy=false;S.dm=0;S.dimg="";S.dacc="";S.view="dpend";go()
+  }catch(e){S.dbusy=false;go();toast(msg(e))}},
+ async _dec(kind,d,ok,go){if(!isAdm())return;const x=U.flatMap(u=>(kind==="d"?u.dep:u.wd)||[]).find(y=>y.id===d.id);if(!x||x.st!=="wait")return;
+  try{E(await SB.rpc(kind==="d"?"admin_decide_deposit":"admin_decide_withdrawal",{p_id:x.uid,p_ok:ok}));await loadUser();go();
+   toast(kind==="d"?(ok?"Dépôt validé, solde du client crédité":"Dépôt refusé"):(ok?"Retrait marqué comme payé":"Retrait refusé, solde rendu au client"))}catch(e){toast(msg(e))}},
+ dok(d,go){return AX._dec("d",d,true,go)},dno(d,go){return AX._dec("d",d,false,go)},
+ rok(d,go){return AX._dec("w",d,true,go)},rno(d,go){return AX._dec("w",d,false,go)},
+ async rsave(d,go){if(!rsOk()||!S.user)return;
+  try{E(await SB.from("withdrawal_accounts").insert({user_id:S.user.id,country:S.rc,operator:S.ro,phone:DEPM[S.rc][0]+S.rn,holder_name:S.rname.trim()}));await loadUser();S.view="racc";go();toast("Compte de retrait enregistré")}catch(e){toast(msg(e))}},
+ async rdel(d,go){if(!S.user)return;try{E(await SB.from("withdrawal_accounts").delete().eq("id",d.id));if(S.racc===d.id)S.racc="";await loadUser();go()}catch(e){toast(msg(e))}},
+ async rsend(d,go){if(!rOk()||!S.user)return;{const r=wdRule();if(r)return toast(r)}
+  try{E(await SB.rpc("request_withdrawal",{p_amount:S.ra,p_account_id:S.racc}));await loadUser();S.ra=0;S.view="rh";go();toast("Retrait envoyé : en attente de traitement")}catch(e){toast(msg(e))}},
+ async addpa(d,go){if(!isAdm())return;const c=$("#pac").value,op=$("#pao").value.trim(),dg=$("#pan").value.replace(/\D/g,""),nm=$("#pas").value.trim(),us=(($("#pau")||{}).value||"").trim();S.err={};
+  if(op.length<2||dg.length<8||nm.length<3){S.err.pa="Renseigne l’opérateur, un numéro valide (sans l’indicatif) et le nom du titulaire.";return go()}
+  if(us&&!/^[*#0-9A-Za-z]+$/.test(us)||us&&!/montant/i.test(us)||us&&!us.endsWith("#")){S.err.pa="Code USSD invalide : il doit contenir le mot « montant » et se terminer par #, par exemple *126*14*677479589*montant#";return go()}
+  try{E(await SB.from("pay_accounts").insert({country:c,operator:op,number:DEPM[c][0]+dg,holder_name:nm,active:true,ussd:us||null}));await loadUser();go()}catch(e){toast(msg(e))}},
+ async paoff(d,go){if(!isAdm())return;const x=PAYACC.find(y=>y.id===d.id);if(!x)return;try{E(await SB.from("pay_accounts").update({active:x.on===false}).eq("id",d.id));await loadUser();go()}catch(e){toast(msg(e))}},
+ async padel(d,go){if(!isAdm())return;try{E(await SB.from("pay_accounts").delete().eq("id",d.id));await loadUser();go()}catch(e){toast(msg(e))}},
+ async promo(d,go){const c=$("#pc").value.trim().toUpperCase();let pct=0;try{pct=+E(await SB.rpc("check_promo",{p_code:c}))||0}catch(e){}
+  if(pct){PROMOS[c]={pct,txt:"Code "+c+", "+pct+" % sur ta commande"};S.promo=c;S.err.promo=""}else S.err.promo="Ce code n’existe pas ou a expiré.";go()},
+ async order(d,go){S.pay="wallet";const e={};if(S.f.n.trim().length<3)e.n="Entre ton nom complet.";{const n=pnat(S.f.t).length,[a,b]=plen();if(n<a||n>b)e.t="Le numéro "+S.country+" doit contenir "+plabel()+" (sans "+pdial()+").";}if(S.f.v.trim().length<3)e.v="Indique la ville et l’adresse.";S.err=e;if(Object.keys(e).length)return go();
+  if(!S.user)return toast("Connecte-toi pour commander.");
+  const x=S.cart[0],f=PRODUCTS.find(y=>y.id===x.pid).f[x.fi];S.busy=true;go();
+  try{E(await SB.rpc("place_order",{p_format_id:f.id,p_qty:x.q,p_country:S.country,p_name:S.f.n.trim(),p_phone:pdial()+pnat(S.f.t),p_address:S.f.v.trim(),p_promo:S.promo||null}));
+   await refresh();S.cart=[];S.promo=null;S.busy=false;S.view=null;S.tab="home";go();toast("Commande enregistrée")}catch(er){S.busy=false;go();toast(msg(er))}},
+ async adv(d,go){if(!isAdm())return;const o=ADMO[+d.i];if(!o||o.step>=3)return;try{E(await SB.rpc("admin_advance_order",{p_id:o.uid}));await loadUser();go()}catch(e){toast(msg(e))}},
+ async exch(d,go){const o=S.orders[+d.i];if(!o)return;try{E(await SB.from("orders").update({exchange_requested:true}).eq("id",o.uid));o.ex=true;go();toast("Demande d’échange envoyée")}catch(e){toast(msg(e))}},
+ async addpromo(d,go){if(!isAdm())return;const c=$("#nc").value.trim().toUpperCase(),n=+$("#np").value;S.err={};
+  if(!/^[A-Z0-9]{4,12}$/.test(c)||PROMOS[c]||!(n>=1&&n<=30)){S.err.pm="Code de 4 à 12 lettres ou chiffres, pas déjà utilisé, et réduction entre 1 et 30 %.";return go()}
+  try{E(await SB.from("promo_codes").insert({code:c,pct:Math.round(n)}));PROMOS[c]={pct:Math.round(n),txt:"Code "+c+", "+Math.round(n)+" % sur ta commande"};go()}catch(e){toast(msg(e))}},
+ async savepr(d,go){if(!isAdm())return;const L=[];document.querySelectorAll("[data-ad][data-p]").forEach(e=>{const f=PRODUCTS[+e.dataset.p].f[+e.dataset.i];f[e.dataset.ad]=Math.max(0,+e.value||0);if(!L.includes(f))L.push(f)});
+  try{await Promise.all(L.map(f=>AX.setfmt(f,true)));toast("Produits enregistrés")}catch(e){toast(msg(e))}},
+ async setfmt(f,thr){if(!isAdm()||!f.id)return;const r=await SB.from("product_formats").update({price:f.p,stock:f.s,daily_gain:f.g||0,days:f.j||0}).eq("id",f.id);if(r.error){if(thr)throw r.error;toast(msg(r.error))}},
+ async setrate(c,n){if(!isAdm())return;const r=await SB.from("delivery_rates").update({fee:n}).eq("country",c);if(r.error)toast(msg(r.error))},
+ async cfgsave(v){if(!isAdm())return;const w=Object.assign({},v);["pct","mind","minr"].forEach(k=>{if(!w[k])delete w[k]});const r=await SB.from("app_settings").upsert({key:"config",value:w});if(r.error)toast(msg(r.error))},
+ async imgset(id,data){if(!isAdm())return;const r=await SB.from("products").update({image_path:data}).eq("id",id);if(r.error)return toast(msg(r.error));IMG[id]=data;toast("Image enregistrée");render()},
+ async imgdel(d,go){if(!isAdm())return;const r=await SB.from("products").update({image_path:null}).eq("id",d.id);if(r.error)return toast(msg(r.error));delete IMG[d.id];go()}
+};
 
 /* ============ RENDU ============ */
 const TABS=[["home","Accueil","home"],["ref","Parrainage","gift"],["fil","Filleuls","users"],["acc","Compte","user"]];
@@ -408,6 +503,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeou
 const MSG=()=>`Découvre FDKM : boissons livrées dans 17 pays. Utilise mon code ${myCode()} pour ta première commande : ${refLink()}`;
 
 function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode","dp","dc","dsel","rsel","rc","ro","dok","dno","rok","rno","paoff","padel","sp"].includes(a),y=scrollY,go=()=>{render();if(keep)scrollTo(0,y)};
+ if(AX[a]){AX[a](d,go);return}
  if(a==="tab"){S.tab=d.t==="prod"?"home":d.t;S.view=null;go()}
  else if(a==="view"){S.view=d.v;go()}
  else if(a==="back"){S.view=null;go()}
@@ -423,7 +519,7 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode","dp","dc",
  else if(a==="mode"){S.mode=d.v;if(d.v==="agence"&&S.pay==="liv")S.pay="momo";go()}
  else if(a==="pay"){S.pay=d.v;go()}
  else if(a==="dp"){S.dm=+d.v;go()}
- else if(a==="dc"){S.dc=d.v;S.dacc="";go()}
+ else if(a==="dc"){S.dc=d.v;const m=PAYACC.filter(x=>x.c===d.v&&x.on!==false);S.dacc=m.length?m[0].id:"";go()}
  else if(a==="dsel"){S.dacc=d.v;go()}
  else if(a==="cpn"){cp(d.v)}
  else if(a==="dpay"){if(!depOk()||!S.user||S.dbusy)return;const ac=PAYACC.find(x=>x.id===S.dacc);S.dbusy=true;go();/* BRANCHER ICI : enregistrer le dépôt et la capture côté serveur ; le solde n’est PAS crédité ici. */
@@ -470,21 +566,20 @@ function act(a,d){const keep=["fmt","dq","cq","cat","pr","pay","mode","dp","dc",
  else if(a==="exch"){S.orders[+d.i].ex=true;go();toast("Demande d’échange envoyée")}
  else if(a==="savecfg"){if(!S.user||!S.user.admin)return;const g=i=>(($("#"+i)||{}).value||"").trim(),n=i=>{const x=parseFloat(g(i).replace(",","."));return x>0?x:0},v={sup:nlk(g("cs")),gw:nlk(g("cw")),gt:nlk(g("ct"))};if(v.sup===null||v.gw===null||v.gt===null){S.err={se:"Un lien est invalide : il doit commencer par https://"};return go()}
 v.name=g("cn");v.em=g("ce");v.wa=g("cwa").replace(/\D/g,"");v.tgu=g("ctu");v.pct=n("cpct");v.mind=n("cmind");v.minr=n("cminr");v.fee=n("cfee");v.maint=$("#cmt").checked;v.cap=n("ccap");v.from=g("cfrom");v.to=g("cto");v.days=DAYS.map(d=>d[1]).filter(d=>$("#cd"+d).checked);v.dep=g("cdep").split(/\s+/).map(x=>parseFloat(x.replace(",","."))).filter(x=>x>0);v.pl={};let bad=0;COUNTRIES.forEach((c,i)=>{const u=g("cpl"+i);if(u){if(/^https:\/\/\S+$/i.test(u))v.pl[c[0]]=u;else bad=1}});if(bad){S.err={se:"Un lien de paiement par pays est invalide : il doit commencer par https://"};return go()}
-S.err={};CFG=v;try{localStorage.setItem("fdkm_cfg",JSON.stringify(CFG))}catch(e){}if(v.pct>0)REF.pct=v.pct;MINDEP=v.mind||4000;MINRET=v.minr||2000;DEPA=v.dep.length?v.dep:DEPA0;log("Réglages mis à jour");go();toast("Paramètres enregistrés")}
+S.err={};CFG=v;if(v.pct>0)REF.pct=v.pct;MINDEP=v.mind||4000;MINRET=v.minr||2000;DEPA=v.dep.length?v.dep:DEPA0;AX.cfgsave(v);go();toast("Paramètres enregistrés")}
  else if(a==="theme"){const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;r.dataset.theme=dk?"light":"dark"}
  else if(a==="wa"){window.open("https://wa.me/?text="+encodeURIComponent(MSG()),"_blank","noopener")}
  else if(a==="copylink"){cp(refLink())}
  else if(a==="copycode"){cp(myCode())}
  else if(a==="tg"){window.open("https://t.me/share/url?url="+encodeURIComponent(refLink())+"&text="+encodeURIComponent("Découvre FDKM : boissons livrées dans 17 pays. Mon code : "+myCode()),"_blank","noopener")}
  else if(a==="copy"){try{navigator.clipboard.writeText(MSG());toast("Message copié")}catch(e){toast("Copie impossible sur cet appareil")}}}
-document.addEventListener("change",e=>{const t=e.target,id=t.dataset&&t.dataset.img,f=id&&t.files&&t.files[0];if(!f||!S.user||!S.user.admin)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);IMG[id]=c.toDataURL("image/jpeg",.82);try{localStorage.setItem("fdkm_img",JSON.stringify(IMG));toast("Image enregistrée")}catch(x){toast("Image trop lourde pour la mémoire du navigateur")}go()};im.src=r.result};r.readAsDataURL(f)});
+document.addEventListener("change",e=>{const t=e.target,id=t.dataset&&t.dataset.img,f=id&&t.files&&t.files[0];if(!f||!S.user||!S.user.admin)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);AX.imgset(id,c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(f)});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t)act(t.dataset.a,t.dataset)});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".opt[data-a]")){e.preventDefault();e.target.click()}});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="s"){S.s=t.value;$("#pl").innerHTML=list()}else if(t.id==="da"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.dm=n;t.value=n?String(n):"";depUpd()}else if(t.id==="ra"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.ra=n;t.value=n?String(n):"";rUpd()}else if(t.id==="rn"){S.rn=t.value.replace(/\D/g,"").slice(0,15);t.value=S.rn;rUpd()}else if(t.id==="rname"){S.rname=t.value;rUpd()}else if(t.dataset.f&&t.dataset.f!=="country")S.f[t.dataset.f]=t.value});
 document.addEventListener("change",e=>{const d=e.target.dataset;if(e.target.id==="dsh"){pickShot(e.target.files&&e.target.files[0]);return}if(d.f==="country"){S.country=e.target.value;render()}
- else if(d.ad){const n=Math.max(0,+e.target.value||0);if(d.ad==="co"){COUNTRIES[+d.i][1]=n;log("Livraison "+COUNTRIES[+d.i][0]+" : "+fmt(n))}else{const p=PRODUCTS[+d.p];p.f[+d.i][d.ad]=n;spf();log(({p:"Prix",s:"Stock",g:"Gain journalier",j:"Nombre de jours"}[d.ad])+" modifié : "+p.n+" = "+n)}toast("Enregistré")}});
-S.gt=U.length?"in":"up";S.f.rc=(new URLSearchParams(location.search).get("ref")||"").toUpperCase().slice(0,12);
-try{const sp=localStorage.getItem("fdkm_s"),u=U.find(x=>x.phone===sp);if(u){S.user=u;S.gate=false}}catch(e){}
-render();
+ else if(d.ad){const n=Math.max(0,+e.target.value||0);if(d.ad==="co"){COUNTRIES[+d.i][1]=n;AX.setrate(COUNTRIES[+d.i][0],n);log("Livraison "+COUNTRIES[+d.i][0]+" : "+fmt(n))}else{const p=PRODUCTS[+d.p];p.f[+d.i][d.ad]=n;AX.setfmt(p.f[+d.i]);log(({p:"Prix",s:"Stock",g:"Gain journalier",j:"Nombre de jours"}[d.ad])+" modifié : "+p.n+" = "+n)}toast("Enregistré")}});
+S.gt=new URLSearchParams(location.search).get("ref")?"up":"in";S.f.rc=(new URLSearchParams(location.search).get("ref")||"").toUpperCase().slice(0,12);
+boot();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
