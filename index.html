@@ -218,11 +218,11 @@ const acct=()=>S.user?`<div class="card"><b>Connecté : ${esc(S.user.name)}</b><
 const CC=[["+237","Cameroun"],["+241","Gabon"],["+242","Congo"],["+243","RDC"],["+235","Tchad"],["+236","Centrafrique"],["+227","Niger"],["+229","Bénin"],["+228","Togo"],["+225","Côte d’Ivoire"],["+221","Sénégal"],["+223","Mali"],["+226","Burkina"],["+224","Guinée"],["+245","Guinée-Bissau"],["+233","Ghana"],["+254","Kenya"]];
 const gate=()=>{const up=S.gt==="up",f=S.f;return `<div style="max-width:440px;margin:0 auto;padding:32px 20px 40px"><div style="text-align:center;color:#fff"><div class="logo" style="font-size:36px">FDKM</div><p style="opacity:.8;margin:6px 0 22px">Boissons en gros et au détail, livrées dans 17 pays.</p></div>
 <div style="display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:12px;padding:4px">${[["in","Connexion"],["up","Inscription"]].map(t=>`<button class="gt ${S.gt===t[0]?"on":""}" data-a="gt" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>
-<div class="gc">${up?`<input class="in" data-f="gn" placeholder="Nom" value="${esc(f.gn||"")}" autocomplete="name">`:""}
-<div style="display:flex;gap:8px"><select class="in" style="width:165px;flex:none" data-f="cc" aria-label="Indicatif du pays">${CC.map(c=>`<option value="${c[0]}" ${(f.cc||"+237")===c[0]?"selected":""}>${c[0]} ${c[1]}</option>`).join("")}</select><input class="in" style="flex:1;min-width:0" data-f="gp" type="tel" inputmode="numeric" placeholder="Numéro de téléphone" value="${esc(f.gp||"")}" autocomplete="tel-national"></div>
-<input class="in" data-f="gw" type="password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="${up?"new-password":"current-password"}">
+<form class="gc" id="gf" autocomplete="on" novalidate>${up?`<input class="in" data-f="gn" name="name" placeholder="Nom" value="${esc(f.gn||"")}" autocomplete="name">`:""}
+<div style="display:flex;gap:8px"><select class="in" style="width:165px;flex:none" data-f="cc" aria-label="Indicatif du pays">${CC.map(c=>`<option value="${c[0]}" ${(f.cc||"+237")===c[0]?"selected":""}>${c[0]} ${c[1]}</option>`).join("")}</select><input class="in" style="flex:1;min-width:0" data-f="gp" name="username" type="tel" inputmode="numeric" placeholder="Numéro de téléphone" value="${esc(f.gp||"")}" autocomplete="username"></div>
+<input class="in" data-f="gw" name="password" type="password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="${up?"new-password":"current-password"}">
 ${up?`<input class="in" data-f="gc" type="password" placeholder="Confirmer le mot de passe" autocomplete="new-password"><input class="in" data-f="rc" placeholder="Code de parrainage (facultatif)" value="${esc(f.rc||"")}" autocapitalize="characters">`:""}
-${S.err.g?`<p class="err">${S.err.g}</p>`:""}<button class="btn p w" data-a="auth">${up?"S’inscrire":"Se connecter"}</button></div>
+${S.err.g?`<p class="err">${S.err.g}</p>`:""}<button class="btn p w" type="submit">${up?"S’inscrire":"Se connecter"}</button></form>
 
 <a href="https://wa.me/${STORE.wa}" target="_blank" rel="noopener" style="display:block;text-align:center;color:#fff;opacity:.85;margin-top:18px;padding:12px">Besoin d’aide ? Écris-nous sur WhatsApp</a></div>`};
 /* BRANCHER ICI : remplacer auth() par la vraie authentification serveur (ex. Supabase Auth). Ici le mot de passe est seulement haché (SHA-256) et gardé dans ce navigateur : suffisant pour un prototype, pas pour la production. */
@@ -390,7 +390,7 @@ help:()=>`${back()}<h2>Aide et support</h2><div class="card"><b>WhatsApp FDKM</b
  <div class="card"><b>Sécurité</b><p class="mut" style="margin:4px 0 0">FDKM ne te demande jamais ton mot de passe ni ton code secret Mobile Money.</p></div>`};
 
 /* ============ SUPABASE (base de données, comptes, stockage) ============ */
-const SB=window.supabase.createClient("https://hxgczurdkgxmhafjknyx.supabase.co","sb_publishable_6siNJM23w0XFlQOpRnEJZw_T2O2_Afv");
+const SB=window.supabase.createClient("https://hxgczurdkgxmhafjknyx.supabase.co","sb_publishable_6siNJM23w0XFlQOpRnEJZw_T2O2_Afv",{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
 const CORD=["Cameroun","Gabon","Congo Brazzaville","Congo RDC","Tchad","Centrafrique","Bénin","Togo","Côte d’Ivoire","Sénégal","Mali","Burkina Faso","Niger","Guinée Conakry","Guinée Bissau","Ghana","Kenya"];
 const T0=t=>new Date(t).toLocaleString("fr-FR"),em=ph=>String(ph).replace(/\D/g,"")+"@fdkm.app",msg=e=>String((e&&e.message)||e||"Erreur"),E=r=>{if(r&&r.error)throw r.error;return r.data};
 const mapUser=p=>({id:p.id,name:p.name,phone:p.phone,admin:p.is_admin,code:p.referral_code,ref:p.referred_by||"",bal:+p.balance,used:+p.voucher_used,accs:[],dep:[],wd:[],led:[]});
@@ -430,7 +430,7 @@ async function loadAdmin(){
  Object.keys(PROMOS).forEach(k=>delete PROMOS[k]);E(pm).forEach(r=>{PROMOS[r.code]={pct:r.pct,txt:"Code "+r.code+", "+r.pct+" % sur ta commande"}});
  S.log=E(lg).map(x=>({t:T0(x.created_at),m:x.message}))}
 const refresh=async()=>{await loadPublic();await loadUser()};
-async function AUTH(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+237")+dg,pw=f.gw||"",up=S.gt==="up";S.err={};
+async function AUTH(){document.querySelectorAll("#gf [data-f]").forEach(e=>{S.f[e.dataset.f]=e.value});const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+237")+dg,pw=f.gw||"",up=S.gt==="up";S.err={};
  if(dg.length<8)S.err.g="Entre un numéro de téléphone valide.";
  else if(pw.length<8)S.err.g="Le mot de passe doit contenir 8 caractères minimum.";
  else if(up&&pw!==f.gc)S.err.g="Les deux mots de passe sont différents.";
@@ -441,9 +441,11 @@ async function AUTH(){const f=S.f,dg=(f.gp||"").replace(/\D/g,""),ph=(f.cc||"+23
    if(r.error){S.err.g=/registered|already/i.test(r.error.message)?"Ce numéro a déjà un compte. Va dans Connexion.":r.error.message;return render()}
    if(!r.data.session){const s2=await SB.auth.signInWithPassword({email:em(ph),password:pw});if(s2.error){S.err.g="Compte créé, mais la confirmation par email est active dans Supabase : désactive-la (Authentication > Sign In / Providers > Email) puis connecte-toi.";return render()}}
   }else{const s2=await SB.auth.signInWithPassword({email:em(ph),password:pw});if(s2.error){S.err.g="Numéro ou mot de passe incorrect.";return render()}}
+  try{localStorage.setItem("fdkm_cc",f.cc||"+237")}catch(e){}
   await loadUser();f.gw=f.gc="";render()
  }catch(e){S.err.g=msg(e);render()}}
-async function boot(){$("#app").innerHTML='<p class="mut" style="text-align:center;padding:60px 0">Chargement…</p>';
+async function boot(){try{const c=localStorage.getItem("fdkm_cc");if(c)S.f.cc=c}catch(e){}
+ $("#app").innerHTML='<p class="mut" style="text-align:center;padding:60px 0">Chargement…</p>';
  try{Object.keys(PROMOS).forEach(k=>delete PROMOS[k]);await loadPublic();await loadUser()}catch(e){console.error(e);S.user=null;S.gate=true;toast("Connexion au serveur impossible : "+msg(e))}
  render()}
 const isAdm=()=>S.user&&S.user.admin;
@@ -574,6 +576,7 @@ S.err={};CFG=v;if(v.pct>0)REF.pct=v.pct;MINDEP=v.mind||4000;MINRET=v.minr||2000;
  else if(a==="tg"){window.open("https://t.me/share/url?url="+encodeURIComponent(refLink())+"&text="+encodeURIComponent("Découvre FDKM : boissons livrées dans 17 pays. Mon code : "+myCode()),"_blank","noopener")}
  else if(a==="copy"){try{navigator.clipboard.writeText(MSG());toast("Message copié")}catch(e){toast("Copie impossible sur cet appareil")}}}
 document.addEventListener("change",e=>{const t=e.target,id=t.dataset&&t.dataset.img,f=id&&t.files&&t.files[0];if(!f||!S.user||!S.user.admin)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);AX.imgset(id,c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(f)});
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="gf"){e.preventDefault();auth()}});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-a]");if(t)act(t.dataset.a,t.dataset)});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".opt[data-a]")){e.preventDefault();e.target.click()}});
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="s"){S.s=t.value;$("#pl").innerHTML=list()}else if(t.id==="da"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.dm=n;t.value=n?String(n):"";depUpd()}else if(t.id==="ra"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.ra=n;t.value=n?String(n):"";rUpd()}else if(t.id==="rn"){S.rn=t.value.replace(/\D/g,"").slice(0,15);t.value=S.rn;rUpd()}else if(t.id==="rname"){S.rname=t.value;rUpd()}else if(t.dataset.f&&t.dataset.f!=="country")S.f[t.dataset.f]=t.value});
