@@ -51,6 +51,13 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px
 nav button{flex:1;min-height:52px;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--mut);cursor:pointer}
 nav button.on{color:var(--acc);font-weight:600}
 .toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:480px;margin:auto;background:var(--pri);color:#fff;border-radius:10px;padding:12px 16px;z-index:11}
+.evb{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;z-index:10;display:flex;align-items:stretch;border-radius:12px;background:var(--pri);color:#fff;border-left:6px solid #F59E0B;box-shadow:0 8px 24px rgba(15,23,42,.35);animation:evin .28s ease-out}
+.evb[hidden]{display:none}.evb.ok{border-left-color:#10B981}.evb.no{border-left-color:#EF4444}
+.evb .evm{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:600 14px Inter,sans-serif;text-align:left;padding:12px 4px 12px 12px;cursor:pointer}
+.evb .evm small{display:block;font-weight:500;opacity:.8;font-size:12px;margin-top:2px}.evb .evn{flex:none;background:#fff;color:var(--pri);border-radius:9px;font-size:12px;padding:1px 7px}
+.evb .evx{flex:none;width:44px;min-height:44px;background:none;border:0;color:#fff;font-size:22px;cursor:pointer;opacity:.8}
+body.hasev #fab{bottom:calc(138px + env(safe-area-inset-bottom,0px))}body.hasev .toast{bottom:140px}
+@keyframes evin{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.evb{animation:none}}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #gate{position:fixed;inset:0;z-index:20;background:var(--pri);overflow:auto;padding-top:env(safe-area-inset-top,0px)}
 .gt{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:#fff;font-weight:600;cursor:pointer}.gt.on{background:var(--accb)}
@@ -131,6 +138,7 @@ nav button.on{color:var(--acc);font-weight:600}
 <div id="gate" hidden></div>
 <main id="app"></main>
 <nav aria-label="Navigation principale" id="nav"></nav>
+<div id="evb" class="evb" role="status" aria-live="polite" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -252,10 +260,38 @@ function depUpd(){const b=$("#dpb");if(b)b.disabled=!depOk()||S.dbusy;document.q
 function rUpd(){const b=$("#rpb");if(b)b.disabled=!rOk();const m=$("#rme");if(m){m.hidden=!(S.ra>0&&(S.ra<MINRET||S.ra>bal()));m.textContent=S.ra>bal()?"Montant supérieur à ton solde.":"Le montant minimum est "+sp(MINRET)+" XAF."}const v=$("#rsv");if(v)v.disabled=!rsOk()}
 function pickShot(f){if(!f)return;if(!/^image\//.test(f.type)){toast("Choisis une image (capture d’écran).");return}
  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);S.dimg=c.toDataURL("image/jpeg",.6);const v=$("#dpv");if(v){v.src=S.dimg;$("#dpvw").hidden=false}depUpd()};im.onerror=()=>toast("Image illisible, essaie une autre capture.");im.src=r.result};r.readAsDataURL(f)}
+/* ============ BANNIÈRE BAS D’ÉCRAN (dépôts / retraits) ============
+   Dès qu’un dépôt ou un retrait est créé ou change de statut, une bannière s’affiche en bas, au-dessus du menu.
+   Client : envoyé, validé/payé, refusé. Admin : nouvelle demande à traiter. On compare l’état actuel à celui déjà vu (mémorisé par compte). */
+const EV={q:[]};
+function evCheck(){
+ if(!S.user||S.gate)return;
+ const adm=!!S.user.admin,cur={},info={};
+ (adm?U:[S.user]).forEach(u=>{(u.dep||[]).forEach(x=>{const k="d"+x.id;cur[k]=x.st||"ok";info[k]=x});(u.wd||[]).forEach(x=>{const k="w"+x.id;cur[k]=x.st;info[k]=x})});
+ const key="fdkm_ev_"+S.user.phone+(adm?"_a":"");let prev=null;
+ try{prev=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}
+ if(prev){for(const k in cur){const x=info[k],dep=k[0]==="d",nom=dep?"Dépôt":"Retrait",st=cur[k],was=prev[k];if(was===st)continue;
+  let m="",t="wait",s2="";
+  if(adm){if(st==="wait"&&was===undefined){m="Nouveau "+nom.toLowerCase()+" de "+fmt(x.amt);s2=(x.cl||"Client")+" · "+(x.op||"")+" · à traiter"}}
+  else if(was===undefined&&st==="wait"){m=nom+" de "+fmt(x.amt)+" envoyé";s2="En attente de "+(dep?"validation (30 minutes maximum)":"traitement")}
+  else if(was==="wait"&&st==="ok"){t="ok";m=nom+" de "+fmt(x.amt)+(dep?" validé":" payé");s2=dep?"Ton solde est crédité":"Le paiement a été envoyé sur ton compte"}
+  else if(was==="wait"&&st==="no"){t="no";m=nom+" de "+fmt(x.amt)+" refusé";s2=dep?"Contacte l’assistance si besoin":"Le montant est rendu à ton solde"}
+  if(m)EV.q=EV.q.filter(e=>e.k!==k).concat({k,m,s2,t,go:adm?"notif":(dep?"dh":"rh")})}}
+ try{localStorage.setItem(key,JSON.stringify(cur))}catch(e){}
+ evShow()}
+function evShow(){
+ const b=$("#evb");if(!b)return;const e=EV.q[EV.q.length-1];
+ document.body.classList.toggle("hasev",!!e);
+ if(!e||!S.user||S.gate){b.hidden=true;return}
+ const n=EV.q.length;b.className="evb "+e.t;b.hidden=false;
+ b.innerHTML=`<button class="evm" data-a="evgo"><span aria-hidden="true">${e.t==="ok"?"✅":e.t==="no"?"❌":"🔔"}</span><span style="flex:1;min-width:0">${esc(e.m)}${e.s2?`<small>${esc(e.s2)}</small>`:""}</span>${n>1?`<span class="evn">+${n-1}</span>`:""}</button><button class="evx" data-a="evx" aria-label="Fermer">×</button>`}
+/* Vérification régulière : un changement fait par l’admin (ou une nouvelle demande client) apparaît sans recharger la page. */
+setInterval(async()=>{if(document.hidden||!S.user||S.gate||S.busy||S.dbusy)return;try{await loadUser();evCheck();note()}catch(e){}},20000);
+document.addEventListener("visibilitychange",async()=>{if(document.hidden||!S.user||S.gate)return;try{await loadUser();evCheck();note()}catch(e){}});
 function note(){const n=$("#note");if(!n)return;let h="",ac="";
  if(S.user&&!S.gate){if(S.user.admin){const q=U.flatMap(u=>[...(u.dep||[]),...(u.wd||[])]).filter(x=>x.st==="wait").length;if(q){h=q+" demande"+(q>1?"s":"")+" à traiter (dépôts et retraits)";ac="notif"}}
  else{const d=(S.user.dep||[]).filter(x=>x.st==="wait"),w=(S.user.wd||[]).filter(x=>x.st==="wait"),q=d.length+w.length;if(q===1)h=d.length?"Ton dépôt de "+fmt(d[0].amt)+" est en attente de validation (30 minutes maximum).":"Ton retrait de "+fmt(w[0].amt)+" est en attente de traitement.";else if(q>1)h=q+" opérations en attente de validation (30 minutes maximum)."}}
- n.hidden=!h;n.textContent=h;if(ac)n.dataset.a=ac;else n.removeAttribute("data-a")}
+ n.hidden=!h;n.textContent=h;if(ac)n.dataset.a=ac;else n.removeAttribute("data-a");evCheck()}
 const hdr=(t,bk,hist)=>`<div class="dh"><button class="ib" data-a="${bk[0]}" ${bk[1]?`data-v="${bk[1]}"`:""} aria-label="Retour">${ic("back")}</button><h1>${t}</h1>${hist?`<button class="ib" data-a="view" data-v="${hist}" aria-label="Historique">${ic("hist")}</button>`:""}</div>`;
 const chipsC=(a,sel)=>`<div class="chips" style="flex-wrap:wrap;overflow:visible">${COUNTRIES.map(c=>`<button class="chip ${sel===c[0]?"on":""}" data-a="${a}" data-v="${c[0]}">${c[0]} <small style="opacity:.65;font-weight:600">${(DEPM[c[0]]||[""])[0]}</small></button>`).join("")}</div>`;
 const acard=(a,on,sel)=>`<div class="acard ${on?"on":""}" ${sel?`data-a="rsel" data-v="${a.id}" role="button" tabindex="0"`:""}><div class="row"><b style="font-size:17px">${esc(a.op)}</b><span style="opacity:.8">${esc(a.c)}</span></div><div style="font:600 18px 'Plus Jakarta Sans',Inter,sans-serif;letter-spacing:.06em;margin:10px 0 4px">${esc(a.ph)}</div><div style="opacity:.85">${esc(a.name)}</div></div>`;
@@ -495,6 +531,9 @@ const AX={
  async imgset(id,data){if(!isAdm())return;const r=await SB.from("products").update({image_path:data}).eq("id",id);if(r.error)return toast(msg(r.error));IMG[id]=data;toast("Image enregistrée");render()},
  async imgdel(d,go){if(!isAdm())return;const r=await SB.from("products").update({image_path:null}).eq("id",d.id);if(r.error)return toast(msg(r.error));delete IMG[d.id];go()}
 };
+
+AX.evx=(d,go)=>{EV.q.pop();evShow()};
+AX.evgo=(d,go)=>{const e=EV.q.pop();evShow();if(!e)return;if(e.go==="notif")return act("notif",{});S.view=e.go;go()};
 
 /* ============ RENDU ============ */
 const TABS=[["home","Accueil","home"],["ref","Parrainage","gift"],["fil","Filleuls","users"],["acc","Compte","user"]];
