@@ -277,6 +277,9 @@ function evCheck(){
   else if(was==="wait"&&st==="ok"){t="ok";m=nom+" de "+fmt(x.amt)+(dep?" validé":" payé");s2=dep?"Ton solde est crédité":"Le paiement a été envoyé sur ton compte"}
   else if(was==="wait"&&st==="no"){t="no";m=nom+" de "+fmt(x.amt)+" refusé";s2=dep?"Contacte l’assistance si besoin":"Le montant est rendu à ton solde"}
   if(m)EV.q=EV.q.filter(e=>e.k!==k).concat({k,m,s2,t,go:adm?"notif":(dep?"dh":"rh")})}}
+ else if(!adm){/* première visite sur cet appareil : on montre une fois la dernière opération */
+  [(S.user.dep||[])[0],(S.user.wd||[])[0]].forEach((x,i)=>{if(!x)return;const dep=i===0,st=x.st||"ok",nom=dep?"Dépôt":"Retrait";
+   EV.q.push({k:(dep?"d":"w")+x.id,m:nom+" de "+fmt(x.amt)+(st==="ok"?(dep?" validé":" payé"):st==="no"?" refusé":" en attente"),s2:"Dernière opération",t:st==="ok"?"ok":st==="no"?"no":"wait",go:dep?"dh":"rh"})})}
  try{localStorage.setItem(key,JSON.stringify(cur))}catch(e){}
  evShow()}
 function evShow(){
