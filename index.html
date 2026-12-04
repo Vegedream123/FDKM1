@@ -624,7 +624,10 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="s"){S.s=t.value;$("#pl").innerHTML=list()}else if(t.id==="da"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.dm=n;t.value=n?String(n):"";depUpd()}else if(t.id==="ra"){const n=+t.value.replace(/\D/g,"").slice(0,9)||0;S.ra=n;t.value=n?String(n):"";rUpd()}else if(t.id==="rn"){S.rn=t.value.replace(/\D/g,"").slice(0,15);t.value=S.rn;rUpd()}else if(t.id==="rname"){S.rname=t.value;rUpd()}else if(t.dataset.f&&t.dataset.f!=="country")S.f[t.dataset.f]=t.value});
 document.addEventListener("change",e=>{const d=e.target.dataset;if(e.target.id==="dsh"){pickShot(e.target.files&&e.target.files[0]);return}if(d.f==="country"){S.country=e.target.value;render()}
  else if(d.ad){const n=Math.max(0,+e.target.value||0);if(d.ad==="co"){COUNTRIES[+d.i][1]=n;AX.setrate(COUNTRIES[+d.i][0],n);log("Livraison "+COUNTRIES[+d.i][0]+" : "+fmt(n))}else{const p=PRODUCTS[+d.p];p.f[+d.i][d.ad]=n;AX.setfmt(p.f[+d.i]);log(({p:"Prix",s:"Stock",g:"Gain journalier",j:"Nombre de jours"}[d.ad])+" modifié : "+p.n+" = "+n)}toast("Enregistré")}});
-S.gt=new URLSearchParams(location.search).get("ref")?"up":"in";S.f.rc=(new URLSearchParams(location.search).get("ref")||"").toUpperCase().slice(0,12);
-boot();
+S.gt=new URLSearchParams(location.search).get("ref")?"up":"in";const RP=(new URLSearchParams(location.search).get("ref")||"").toUpperCase().slice(0,12);
+/* Le code du parrain est gardé sur l’appareil : si la personne s’inscrit plus tard, il se remplit tout seul. */
+try{if(RP)localStorage.setItem("fdkm_ref",RP);else S.f.rc=localStorage.getItem("fdkm_ref")||""}catch(e){}
+if(RP)S.f.rc=RP;
+boot().then(()=>{if(RP&&S.user&&!S.gate){toast("Tu es déjà connecté avec ton compte : le lien de parrainage sert aux nouvelles personnes. Pour le tester, déconnecte-toi ou ouvre-le dans un autre navigateur.");clearTimeout(toast.h);toast.h=setTimeout(()=>$("#toast").hidden=true,8000)}try{if(RP)history.replaceState(null,"",location.pathname)}catch(e){}});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script></body></html>
